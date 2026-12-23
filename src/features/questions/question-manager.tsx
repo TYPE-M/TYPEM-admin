@@ -181,7 +181,7 @@ function QuestionRow({
           type="button"
           aria-label={`수정: ${question.text}`}
           onClick={onEdit}
-          className={buttonStyles("secondary", "m")}
+          className={buttonStyles("secondary", "s")}
         >
           수정
         </button>
