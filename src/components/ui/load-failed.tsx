@@ -9,7 +9,7 @@ export function LoadFailed({ title }: { title: string }) {
   const [pending, startTransition] = useTransition();
   return (
     <div role="alert" className="flex flex-col items-center gap-6 pt-20">
-      <h1 className="text-center text-heading-3 sm:text-heading-2">{title}</h1>
+      <p className="text-center text-heading-3 sm:text-heading-2">{title}</p>
       <button
         type="button"
         disabled={pending}

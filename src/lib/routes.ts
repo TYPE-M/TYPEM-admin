@@ -9,5 +9,6 @@ export const ROUTES = {
   startLogin: "/login/start",
   questions: "/questions",
   majors: "/majors",
+  major: (majorId: string) => `/majors/${encodeURIComponent(majorId)}`,
   roadmaps: "/roadmaps",
 };

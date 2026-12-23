@@ -30,11 +30,28 @@ export async function apiFetch<T>(
 
 export function post<T>(
   path: string,
+  body?: object,
+  headers?: Record<string, string>,
+): Promise<T> {
+  return send("POST", path, body, headers);
+}
+
+export function patch<T>(
+  path: string,
+  body: object,
+  headers?: Record<string, string>,
+): Promise<T> {
+  return send("PATCH", path, body, headers);
+}
+
+function send<T>(
+  method: string,
+  path: string,
   body: object = {},
   headers?: Record<string, string>,
 ): Promise<T> {
   return apiFetch<T>(path, {
-    method: "POST",
+    method,
     headers: { "Content-Type": "application/json", ...headers },
     body: JSON.stringify(body),
   });

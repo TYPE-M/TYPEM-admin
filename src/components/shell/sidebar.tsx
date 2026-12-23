@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { logoutAction } from "@/features/auth/actions";
+import { loadMajors } from "@/features/majors/load-majors";
 import { ROUTES } from "@/lib/routes";
 import { MenuLink } from "./menu-link";
 import { SidebarFrame } from "./sidebar-frame";
@@ -13,7 +14,16 @@ export function Sidebar() {
         <MenuLink href={ROUTES.questions} icon="test" label="문항 관리" />
         <hr className="my-3.5 border-default" />
         <SectionTitle>전공 관리</SectionTitle>
-        <MenuLink href={ROUTES.majors} icon="book" label="전공 정보" />
+        <MenuLink
+          href={ROUTES.majors}
+          icon="book"
+          label="전공 정보"
+          count={
+            <Suspense>
+              <MajorCount />
+            </Suspense>
+          }
+        />
         <MenuLink href={ROUTES.roadmaps} icon="map" label="로드맵" />
       </nav>
       <div className="mt-auto flex items-center gap-3.5 px-0.5 pt-6">
@@ -34,6 +44,16 @@ export function Sidebar() {
         </form>
       </div>
     </SidebarFrame>
+  );
+}
+
+async function MajorCount() {
+  const majors = await loadMajors();
+  if (!majors) return null;
+  return (
+    <span className="shrink-0 rounded-full bg-tag px-[9px] py-px text-caption-s text-body shadow-inset">
+      {majors.length}
+    </span>
   );
 }
 
