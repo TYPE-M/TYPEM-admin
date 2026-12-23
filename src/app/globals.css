@@ -98,6 +98,9 @@
   --shadow-modal:
     inset 0 -4px 14px rgb(47 99 156 / 0.1), inset 1px 2px 3px #fff,
     0 4px 12px rgb(6 38 77 / 0.06), 0 28px 64px rgb(6 38 77 / 0.18);
+  --shadow-danger:
+    inset 0 -6px 10px rgb(255 255 255 / 0.28),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.7), 0 8px 18px rgb(200 70 70 / 0.24);
   --shadow-toggle:
     inset 0 -1px 2px rgb(255 255 255 / 0.8),
     inset 0 2px 5px rgb(47 99 156 / 0.28), 0 2px 6px rgb(6 38 77 / 0.08);
