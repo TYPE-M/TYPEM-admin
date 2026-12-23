@@ -29,7 +29,7 @@ export function TextArea({
         aria-describedby={hint && `${id}-hint`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={`field-sizing-content w-full resize-none rounded-md border border-default bg-subtle p-4 text-body-s shadow-inset ${className}`}
+        className={`field-sizing-content w-full resize-none rounded-md border border-default bg-subtle p-4 text-input shadow-inset ${className}`}
         {...props}
       />
       {hint && (
