@@ -1,1 +1,129 @@
 @import "tailwindcss";
+
+/* Figma Desgin System 페이지의 변수와 이름을 맞춘다. 화면에서는 색상 코드 대신 이 토큰을 쓴다. */
+@theme {
+  --font-sans:
+    var(--font-inter), "Pretendard Variable", Pretendard, system-ui, sans-serif;
+
+  --background-color-page: #ffffff;
+  --background-color-surface: #ffffff;
+  --background-color-subtle: #f7fafd;
+  --background-color-well: #fcfdff;
+  --background-color-tag: #f3f7fb;
+  --background-color-track: #f3f7fb;
+  --background-color-brand: #7dace8;
+  --background-color-disabled: #f1f5f9;
+  --background-color-warning: #fff8e6;
+  --background-color-danger: #fef2f2;
+  --background-color-success: #ecfdf3;
+  --background-color-inverse: #06264d;
+  --background-color-action-default: #7dace8;
+  --background-color-action-hover: #679bdd;
+  --background-color-action-pressed: #5489cd;
+  --background-color-action-danger: #dc2626;
+
+  --text-color-title: #111827;
+  --text-color-body: #4a566b;
+  --text-color-caption: #6b7280;
+  --text-color-disabled: #9398a1;
+  --text-color-brand: #003b7a;
+  --text-color-on-brand: #ffffff;
+  --text-color-warning: #8a6100;
+  --text-color-danger: #dc2626;
+  --text-color-success: #15803d;
+
+  --border-color-default: #d7e1ec;
+  --border-color-strong: #99acbf;
+  --border-color-brand: #003b7a;
+  --border-color-warning: #e0ab1c;
+  --border-color-danger: #dc2626;
+  --border-color-success: #15803d;
+
+  --text-heading-2: 2.25rem;
+  --text-heading-2--line-height: 1.35;
+  --text-heading-2--letter-spacing: -0.03em;
+  --text-heading-2--font-weight: 500;
+  --text-heading-3: 1.375rem;
+  --text-heading-3--line-height: 1.45;
+  --text-heading-3--font-weight: 500;
+  --text-title-m: 1.25rem;
+  --text-title-m--line-height: 1.45;
+  --text-title-m--font-weight: 500;
+  --text-body-l: 1.25rem;
+  --text-body-l--line-height: 1.45;
+  --text-body-m: 1.125rem;
+  --text-body-m--line-height: 1.45;
+  --text-body-s: 1rem;
+  --text-body-s--line-height: 1.45;
+  --text-label-l: 1.125rem;
+  --text-label-l--line-height: 1.45;
+  --text-label-l--font-weight: 500;
+  --text-label-m: 1rem;
+  --text-label-m--line-height: 1.45;
+  --text-label-m--font-weight: 500;
+  --text-label-s: 0.875rem;
+  --text-label-s--line-height: 1.45;
+  --text-label-s--font-weight: 500;
+  --text-caption-m: 0.875rem;
+  --text-caption-m--line-height: 1.45;
+  --text-caption-s: 0.75rem;
+  --text-caption-s--line-height: 1.45;
+  --text-caption-s--font-weight: 500;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+
+  --shadow-window:
+    inset 0 -3px 5px rgb(10 42 82 / 0.04), 0 4px 10px rgb(10 42 82 / 0.06),
+    0 32px 64px rgb(10 42 82 / 0.12);
+  --shadow-card:
+    inset 0 -3px 4px rgb(10 42 82 / 0.04), 0 2px 5px rgb(10 42 82 / 0.06),
+    0 18px 36px rgb(10 42 82 / 0.09);
+  --shadow-raised:
+    inset 0 -3px 3px rgb(10 42 82 / 0.05), 0 2px 4px rgb(10 42 82 / 0.07),
+    0 10px 20px rgb(10 42 82 / 0.1);
+  --shadow-well: 0 1px 0 #fff, inset 0 3px 8px rgb(10 42 82 / 0.08);
+  --shadow-inset: 0 1px 0 #fff, inset 0 2px 4px rgb(10 42 82 / 0.14);
+  --shadow-accent:
+    inset 0 -1px 2px rgb(70 120 188 / 0.26),
+    inset 0 -6px 10px rgb(255 255 255 / 0.32),
+    inset 0 1.5px 2px rgb(255 255 255 / 0.75), 0 2px 4px rgb(6 38 77 / 0.07),
+    0 8px 18px rgb(84 137 205 / 0.24);
+  --shadow-menu:
+    inset 0 -3px 8px rgb(47 99 156 / 0.1), inset -1px 1.5px 2px #fff,
+    0 5px 12px rgb(6 38 77 / 0.1);
+
+  --background-image-gloss: linear-gradient(
+    rgb(255 255 255 / 0.26),
+    rgb(255 255 255 / 0.03) 50%,
+    transparent
+  );
+  --background-image-menu-selected: linear-gradient(
+    rgb(240 246 254 / 0.75),
+    rgb(196 217 243 / 0.6)
+  );
+  --background-image-menu-hover: linear-gradient(
+    rgb(250 251 253 / 0.96),
+    rgb(230 233 237 / 0.92)
+  );
+
+  /* Figma의 Gentle 움직임처럼 끝에서 살짝 지나쳤다가 돌아온다. */
+  --ease-gentle: cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+
+@layer base {
+  body {
+    @apply bg-page text-body-s text-title;
+    word-break: keep-all;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-[#003b7a];
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
