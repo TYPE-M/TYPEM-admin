@@ -26,13 +26,14 @@ export function SidebarFrame({ children }: { children: ReactNode }) {
           {open ? "닫기" : "메뉴"}
         </button>
       </div>
-      {/* 스크롤되는 면은 넘친 부분을 자른다. 밀려나온 메뉴가 잘리지 않도록 오른쪽으로 12px 넓힌다. */}
+      {/* 스크롤되는 면은 넘친 부분을 자른다. 밀려나온 메뉴와 불룩해진 면이 잘리지 않도록 오른쪽으로 20px 넓힌다.
+          스크롤 막대가 그 위를 덮지 않게 넓은 화면에서는 숨긴다. */}
       <div
         id="sidebar"
         onClick={(event) => {
           if ((event.target as Element).closest("a")) setOpen(false);
         }}
-        className={`${open ? "flex" : "hidden"} isolate min-h-0 flex-1 scroll-area flex-col gap-1.5 px-3 py-4 lg:-mr-3 lg:flex lg:pt-13 lg:pr-8.5 lg:pb-7 lg:pl-5.5`}
+        className={`${open ? "flex" : "hidden"} isolate min-h-0 flex-1 scroll-area flex-col gap-1.5 px-3 py-4 lg:-mr-5 lg:flex lg:[scrollbar-width:none] lg:pt-13 lg:pr-10.5 lg:pb-7 lg:pl-5.5`}
       >
         {children}
       </div>
