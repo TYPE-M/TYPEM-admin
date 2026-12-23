@@ -11,4 +11,5 @@ export const ROUTES = {
   majors: "/majors",
   major: (majorId: string) => `/majors/${encodeURIComponent(majorId)}`,
   roadmaps: "/roadmaps",
+  roadmap: (majorId: string) => `/roadmaps/${encodeURIComponent(majorId)}`,
 };

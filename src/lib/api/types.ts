@@ -36,6 +36,16 @@ export type QuestionChanges = Partial<{
   active: boolean;
 }>;
 
+export type RoadmapItem = {
+  /** 아직 저장하지 않은 새 항목이면 null */
+  itemId: string | null;
+  text: string;
+  /** 추천 자료 */
+  resource: { title: string; url: string } | null;
+};
+
+export type RoadmapStage = { title: string; items: RoadmapItem[] };
+
 export type ErrorResponse = {
   status: number;
   code: string;

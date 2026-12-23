@@ -6,7 +6,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
 import { saveMajorAction } from "./actions";
-import { useLeaveWarning } from "./use-leave-warning";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 export function MajorForm({
   majorId,
