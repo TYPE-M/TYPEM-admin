@@ -72,12 +72,14 @@ export function MajorForm({
           disabled={saving}
           className="min-h-35"
           required
+          maxLength={1000}
         />
         <TextArea
           label="선배 조언"
           value={texts.seniorAdvice}
           onChange={(seniorAdvice) => setTexts({ ...texts, seniorAdvice })}
           disabled={saving}
+          maxLength={21845}
           className="min-h-35"
         />
         <div className="flex justify-end gap-3">
