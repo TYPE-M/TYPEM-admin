@@ -35,8 +35,7 @@ client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3
 
 ## 로그인
 
-- DataGSM에 돌아올 주소 `http://localhost:3001/login/callback`을 등록해야 합니다. 배포한 주소는 `https://배포한-주소/login/callback`입니다.
-- TYPEM-server가 관리자 웹의 돌아올 주소를 지원해야 실제로 로그인할 수 있습니다. ([TYPEM-server#14](https://github.com/TYPE-M/TYPEM-server/issues/14))
+- DataGSM에 돌아올 주소 `http://localhost:3001/auth/callback`을 등록하고, TYPEM-server의 `DATAGSM_ADMIN_REDIRECT_URI`에도 같은 주소를 넣어야 합니다. 배포한 주소는 `https://배포한-주소/auth/callback`입니다.
 - 서버 DB의 `users.role`이 `ADMIN`인 계정만 화면을 볼 수 있습니다.
 
 ## Git 규칙
