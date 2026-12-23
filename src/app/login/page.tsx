@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Window, WindowContent } from "@/components/shell/window";
+import { Window } from "@/components/shell/window";
+import { WindowContent } from "@/components/shell/window-content";
 import { buttonStyles } from "@/components/ui/button";
 import { LOGIN_PARAM, ROUTES } from "@/lib/routes";
 

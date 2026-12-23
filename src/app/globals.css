@@ -134,6 +134,14 @@
   --ease-gentle: cubic-bezier(0.3, 1.2, 0.5, 1);
 }
 
+/* 안에서 스크롤되는 면. 스크롤이 끝나도 바깥 화면은 움직이지 않는다. */
+@utility scroll-area {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color-default) transparent;
+}
+
 @layer base {
   body {
     @apply bg-page text-body-s text-title;

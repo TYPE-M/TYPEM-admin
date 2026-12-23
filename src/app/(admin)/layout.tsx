@@ -1,7 +1,8 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/shell/sidebar";
-import { Window, WindowContent } from "@/components/shell/window";
+import { Window } from "@/components/shell/window";
+import { WindowContent } from "@/components/shell/window-content";
 import { buttonStyles } from "@/components/ui/button";
 import { LoadFailed } from "@/components/ui/load-failed";
 import { logoutAction } from "@/features/auth/actions";
