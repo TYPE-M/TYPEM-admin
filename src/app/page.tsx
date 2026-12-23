@@ -1,7 +1,6 @@
-export default function Home() {
-  return (
-    <main>
-      <h1>TYPE:M 관리자</h1>
-    </main>
-  );
+import { redirect } from "next/navigation";
+import { ROUTES } from "@/lib/routes";
+
+export default function HomePage() {
+  redirect(ROUTES.questions);
 }
