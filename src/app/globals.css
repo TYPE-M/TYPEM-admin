@@ -168,6 +168,122 @@
   }
 }
 
+/*
+ * 누르면 목록이 펼쳐지는 칸. 기본 select를 꾸며서 키보드와 화면 읽기 프로그램을 그대로 쓸 수 있다.
+ * 지원하지 않는 브라우저와 아이폰에서는 기기의 기본 목록이 나온다.
+ */
+@utility select-list {
+  appearance: none;
+
+  @supports (appearance: base-select) {
+    align-items: center;
+
+    &,
+    &::picker(select) {
+      appearance: base-select;
+    }
+
+    /* 화살표는 아이콘으로 따로 그린다. */
+    &::picker-icon {
+      display: none;
+    }
+
+    &:open {
+      border-color: var(--background-color-brand);
+    }
+
+    &::picker(select) {
+      @apply scroll-area;
+      margin-block: 0.5rem;
+      padding: 0.5rem;
+      border: 1px solid var(--border-color-default);
+      border-radius: var(--radius-md);
+      background: var(--background-color-surface);
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      translate: 0 -0.5rem;
+      transition:
+        opacity 200ms ease-out,
+        translate 300ms cubic-bezier(0.16, 1, 0.3, 1),
+        overlay 300ms allow-discrete,
+        display 300ms allow-discrete;
+    }
+
+    &:open::picker(select) {
+      opacity: 1;
+      translate: 0;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 -0.5rem;
+      }
+    }
+
+    /* 창 안에서는 목록이 창을 다 가리지 않게 짧게 펼친다. */
+    dialog &::picker(select) {
+      max-height: min(18rem, 40dvh);
+      position-try-order: normal;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &::picker(select) {
+        transition: none;
+      }
+    }
+
+    & optgroup {
+      @apply text-caption-m text-caption;
+      padding: 0.5rem 0.375rem 0.25rem;
+    }
+
+    & optgroup + optgroup {
+      margin-top: 0.5rem;
+      border-top: 1px solid var(--border-color-default);
+      padding-top: 0.875rem;
+    }
+
+    & option {
+      @apply text-body-s text-title;
+      align-items: center;
+      margin-inline: -0.375rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      cursor: pointer;
+      transition: background-color 150ms;
+    }
+
+    & optgroup option:first-of-type {
+      margin-top: 0.25rem;
+    }
+
+    & option:enabled:is(:hover, :focus-visible) {
+      background: var(--background-color-disabled);
+    }
+
+    & option:focus-visible {
+      outline-offset: -2px;
+    }
+
+    & option:checked {
+      @apply bg-menu-selected;
+      font-weight: 500;
+      border-color: rgb(47 99 156 / 0.24);
+    }
+
+    & option:disabled {
+      color: var(--text-color-disabled);
+      cursor: default;
+    }
+
+    & option::checkmark {
+      order: 1;
+      margin-left: auto;
+      color: var(--text-color-brand);
+    }
+  }
+}
+
 /* 안에서 스크롤되는 면. 스크롤이 끝나도 바깥 화면은 움직이지 않는다. */
 @utility scroll-area {
   overflow-y: auto;
