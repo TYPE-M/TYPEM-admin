@@ -1,10 +1,9 @@
 ---
-name: 작업 이슈
-about: 기능 추가, 버그 수정, 디자인, 리팩토링, 문서, 기타 작업
+name: 기능 추가
+about: 새로운 기능 추가
 title: "[feat] "
+labels: enhancement
 ---
-
-<!-- 제목의 타입: feat, fix, design, refactor, docs, chore -->
 
 ## 상세 내용
 
