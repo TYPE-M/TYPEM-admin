@@ -70,10 +70,10 @@
   --text-caption-s--line-height: 1.45;
   --text-caption-s--font-weight: 500;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.375rem;
+  --radius-xl: 1.75rem;
 
   --shadow-window:
     inset 0 -3px 5px rgb(10 42 82 / 0.04), 0 4px 10px rgb(10 42 82 / 0.06),

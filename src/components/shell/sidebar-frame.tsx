@@ -32,7 +32,7 @@ export function SidebarFrame({ children }: { children: ReactNode }) {
         onClick={(event) => {
           if ((event.target as Element).closest("a")) setOpen(false);
         }}
-        className={`${open ? "flex" : "hidden"} isolate min-h-0 flex-1 scroll-area flex-col gap-1.5 px-3 py-4 lg:-mr-3 lg:flex lg:pt-13 lg:pr-[34px] lg:pb-7 lg:pl-[22px]`}
+        className={`${open ? "flex" : "hidden"} isolate min-h-0 flex-1 scroll-area flex-col gap-1.5 px-3 py-4 lg:-mr-3 lg:flex lg:pt-13 lg:pr-8.5 lg:pb-7 lg:pl-5.5`}
       >
         {children}
       </div>

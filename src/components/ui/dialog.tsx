@@ -34,7 +34,7 @@ export function Dialog({
         event.preventDefault();
         if (!locked) onClose();
       }}
-      className="m-auto w-[560px] max-w-[calc(100vw-32px)] rounded-lg border border-white/95 bg-modal text-title shadow-modal backdrop:bg-white/45 backdrop:backdrop-blur-[8px]"
+      className="m-auto w-140 max-w-[calc(100vw-32px)] rounded-lg border border-white/95 bg-modal text-title shadow-modal backdrop:bg-white/45 backdrop:backdrop-blur-[8px]"
     >
       <div className="flex flex-col gap-8 p-6 sm:p-10">
         <h2
