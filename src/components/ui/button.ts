@@ -11,7 +11,7 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  l: "px-8 py-5 text-heading-3",
+  l: "px-7 py-4 text-label-l",
   m: "px-5 py-3 text-label-l",
 };
 
