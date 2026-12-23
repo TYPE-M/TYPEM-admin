@@ -8,9 +8,10 @@ import { TAB_LIST, tabStyles } from "@/components/ui/tab-styles";
 import { Tag } from "@/components/ui/tag";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
+import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { updateQuestionAction } from "./actions";
-import { commonLabel, type MajorOption } from "./majors";
+import { commonLabel } from "./common-label";
 import { QuestionDialog } from "./question-dialog";
 
 const FILTERS: {
