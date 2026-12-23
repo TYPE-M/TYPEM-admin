@@ -37,7 +37,7 @@ export function MajorSelect({
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
           required
-          className="h-14 w-full appearance-none rounded-md border border-default bg-subtle pr-14 pl-4 text-body-s shadow-inset disabled:text-caption"
+          className="h-14 w-full appearance-none rounded-md border border-default bg-subtle pr-14 pl-4 text-input shadow-inset disabled:text-caption"
         >
           <option value="" disabled>
             전공을 골라 주세요

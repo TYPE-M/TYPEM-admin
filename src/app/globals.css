@@ -66,14 +66,14 @@
   --text-label-s--font-weight: 500;
   --text-caption-m: 0.875rem;
   --text-caption-m--line-height: 1.45;
-  --text-caption-s: 0.75rem;
+  --text-caption-s: max(0.75rem, 11px);
   --text-caption-s--line-height: 1.45;
   --text-caption-s--font-weight: 500;
 
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.375rem;
+  --radius-xl: 1.75rem;
 
   --shadow-window:
     inset 0 -3px 5px rgb(10 42 82 / 0.04), 0 4px 10px rgb(10 42 82 / 0.06),
@@ -145,7 +145,27 @@
   scrollbar-color: var(--border-color-default) transparent;
 }
 
+/* 입력 칸의 글자. 아이폰은 16px보다 작은 칸을 누르면 화면을 확대한다. */
+@utility text-input {
+  @apply text-body-s;
+
+  @media (width < 40rem) {
+    font-size: 16px;
+  }
+}
+
 @layer base {
+  /* 화면이 좁으면 rem을 줄여서 글자, 여백, 카드를 같은 비율로 줄인다. */
+  html {
+    /* 휴대폰: 폭 320에서 13px, 500부터 16px */
+    font-size: clamp(81.25%, 50% + 1.6vw, 100%);
+
+    /* 시안은 가로 1920 기준이다. 폭 1280에서 13.5px, 1920부터 16px */
+    @media (width >= 64rem) {
+      font-size: clamp(84.375%, 53.125% + 0.390625vw, 100%);
+    }
+  }
+
   body {
     @apply bg-page text-body-s text-title;
     word-break: keep-all;

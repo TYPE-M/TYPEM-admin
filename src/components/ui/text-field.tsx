@@ -17,7 +17,7 @@ export function TextField({
       <input
         id={id}
         onChange={(event) => onChange(event.target.value)}
-        className="h-14 w-full rounded-md border border-default bg-subtle px-4 text-body-s shadow-inset"
+        className="h-14 w-full rounded-md border border-default bg-subtle px-4 text-input shadow-inset"
         {...props}
       />
     </div>

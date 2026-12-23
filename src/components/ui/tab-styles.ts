@@ -7,6 +7,6 @@ export function tabStyles(selected: boolean) {
   return `shrink-0 px-2 pt-4 text-label-l -outline-offset-2 sm:text-title-m ${
     selected
       ? "border-b-4 border-brand pb-3 text-brand"
-      : "border-b border-default pb-[15px] text-caption hover:text-title"
+      : "border-b border-default pb-3.75 text-caption hover:text-title"
   }`;
 }

@@ -32,7 +32,7 @@ export function Toast({
   return (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-20 sm:left-auto sm:w-[560px] lg:right-18 lg:bottom-18"
+      className="pointer-events-none fixed inset-x-4 bottom-4 z-20 sm:left-auto sm:w-140 lg:right-18 lg:bottom-18"
     >
       {message && (
         <div
