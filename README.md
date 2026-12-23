@@ -17,8 +17,11 @@ Node.js 24.15 이상이 필요합니다.
 
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+`.env.local`의 `API_BASE_URL`에 TYPEM-server 주소를 넣습니다.
 
 client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3001>에서 확인합니다.
 
@@ -27,7 +30,14 @@ client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3
 | `npm run build`     | 배포용 빌드    |
 | `npm run lint`      | ESLint 검사    |
 | `npm run typecheck` | 타입 검사      |
+| `npm run test`      | 테스트         |
 | `npm run format`    | 코드 포맷 정리 |
+
+## 로그인
+
+- DataGSM에 돌아올 주소 `http://localhost:3001/login/callback`을 등록해야 합니다. 배포한 주소는 `https://배포한-주소/login/callback`입니다.
+- TYPEM-server가 관리자 웹의 돌아올 주소를 지원해야 실제로 로그인할 수 있습니다. ([TYPEM-server#14](https://github.com/TYPE-M/TYPEM-server/issues/14))
+- 서버 DB의 `users.role`이 `ADMIN`인 계정만 화면을 볼 수 있습니다.
 
 ## Git 규칙
 
