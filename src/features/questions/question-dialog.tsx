@@ -42,7 +42,6 @@ export function QuestionDialog({
   const sentence = text.replace(/\s+/g, " ").trim();
   const changes: QuestionChanges = {};
   if (sentence !== question?.text) changes.text = sentence;
-  if (majorId !== (question?.majorId ?? "")) changes.majorId = majorId;
   if (question && active !== question.active) changes.active = active;
   const complete = sentence && (isCommon || majorId);
   const changed = Object.keys(changes).length > 0;
@@ -110,7 +109,8 @@ export function QuestionDialog({
             majors={majors}
             value={majorId}
             onChange={setMajorId}
-            disabled={saving}
+            disabled={saving || question !== undefined}
+            hint={question && "이미 만든 문항의 전공은 바꿀 수 없어요."}
           />
         )}
         {question && !isCommon && (
@@ -156,11 +156,13 @@ function MajorSelect({
   value,
   onChange,
   disabled,
+  hint,
 }: {
   majors: MajorOption[];
   value: string;
   onChange: (majorId: string) => void;
   disabled: boolean;
+  hint?: string;
 }) {
   const id = useId();
   return (
@@ -171,11 +173,12 @@ function MajorSelect({
       <div className="relative">
         <select
           id={id}
+          aria-describedby={hint && `${id}-hint`}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
           required
-          className="h-14 w-full appearance-none rounded-md border border-default bg-subtle pr-14 pl-4 text-body-s shadow-inset"
+          className="h-14 w-full appearance-none rounded-md border border-default bg-subtle pr-14 pl-4 text-body-s shadow-inset disabled:text-caption"
         >
           <option value="" disabled>
             전공을 골라 주세요
@@ -197,6 +200,11 @@ function MajorSelect({
           className="pointer-events-none absolute top-4 right-4"
         />
       </div>
+      {hint && (
+        <p id={`${id}-hint`} className="text-caption-m text-caption">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }

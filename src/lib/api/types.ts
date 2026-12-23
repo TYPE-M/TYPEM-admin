@@ -33,7 +33,6 @@ export type AdminQuestion = {
 
 export type QuestionChanges = Partial<{
   text: string;
-  majorId: string;
   active: boolean;
 }>;
 
