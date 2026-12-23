@@ -12,6 +12,7 @@ import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { updateQuestionAction } from "./actions";
 import { commonLabel } from "./common-label";
+import { MAJOR_TAG_NAMES } from "./major-tag-names";
 import { QuestionDialog } from "./question-dialog";
 
 const FILTERS: {
@@ -97,9 +98,11 @@ export function QuestionManager({
                   target={
                     question.majorId === null
                       ? commonLabel(question.track)
-                      : (majors.find(
+                      : (MAJOR_TAG_NAMES[question.majorId] ??
+                        majors.find(
                           (major) => major.majorId === question.majorId,
-                        )?.name ?? question.majorId)
+                        )?.name ??
+                        question.majorId)
                   }
                   onEdit={() => setEditing(question)}
                   onFail={(description) =>
@@ -181,7 +184,7 @@ function QuestionRow({
           type="button"
           aria-label={`수정: ${question.text}`}
           onClick={onEdit}
-          className={buttonStyles("secondary", "m")}
+          className={buttonStyles("secondary", "s")}
         >
           수정
         </button>

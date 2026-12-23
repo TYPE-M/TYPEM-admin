@@ -135,6 +135,37 @@
 
   /* Figma의 Gentle 움직임처럼 끝에서 살짝 지나쳤다가 돌아온다. */
   --ease-gentle: cubic-bezier(0.3, 1.2, 0.5, 1);
+
+  /* 알림은 0.4초 동안 나와서 3초 머문 뒤 0.4초 동안 들어간다. */
+  --animate-toast: toast 3.8s both;
+  --animate-toast-fade: toast-fade 3.8s both;
+
+  @keyframes toast {
+    0% {
+      translate: calc(100% + 5rem);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    10.5%,
+    89.5% {
+      translate: 0;
+      animation-timing-function: ease-in;
+    }
+    100% {
+      translate: calc(100% + 5rem);
+    }
+  }
+
+  /* 움직임 줄이기를 켠 사람에게는 밀려 나오지 않고 서서히 보인다. */
+  @keyframes toast-fade {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    10.5%,
+    89.5% {
+      opacity: 1;
+    }
+  }
 }
 
 /* 안에서 스크롤되는 면. 스크롤이 끝나도 바깥 화면은 움직이지 않는다. */
