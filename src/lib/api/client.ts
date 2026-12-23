@@ -24,8 +24,9 @@ export async function apiFetch<T>(
 
   const response = await fetch(`${baseUrl}${API_PREFIX}${path}`, init);
   if (!response.ok) throw await toApiError(response);
-  if (response.status === 204) return undefined as T;
-  return response.json();
+  // 저장 요청은 본문 없이 성공할 수 있다.
+  const body = await response.text();
+  return (body ? JSON.parse(body) : undefined) as T;
 }
 
 export function post<T>(
@@ -55,6 +56,14 @@ function send<T>(
     headers: { "Content-Type": "application/json", ...headers },
     body: JSON.stringify(body),
   });
+}
+
+export function put<T>(
+  path: string,
+  body: object,
+  headers?: Record<string, string>,
+): Promise<T> {
+  return send("PUT", path, body, headers);
 }
 
 /** 로그인한 사용자로 요청할 때 붙이는 헤더 */
