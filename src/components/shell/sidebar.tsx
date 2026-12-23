@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { logoutAction } from "@/features/auth/actions";
 import { loadMajors } from "@/features/majors/load-majors";
+import { loadQuestions } from "@/features/questions/load-questions";
 import { ROUTES } from "@/lib/routes";
 import { MenuLink } from "./menu-link";
 import { SidebarFrame } from "./sidebar-frame";
@@ -11,7 +12,16 @@ export function Sidebar() {
     <SidebarFrame>
       <nav aria-label="주 메뉴" className="flex flex-col gap-1.5">
         <SectionTitle>검사 관리</SectionTitle>
-        <MenuLink href={ROUTES.questions} icon="test" label="문항 관리" />
+        <MenuLink
+          href={ROUTES.questions}
+          icon="test"
+          label="문항 관리"
+          count={
+            <Suspense>
+              <MenuCount load={loadQuestions} />
+            </Suspense>
+          }
+        />
         <hr className="my-3.5 border-default" />
         <SectionTitle>전공 관리</SectionTitle>
         <MenuLink
@@ -20,7 +30,7 @@ export function Sidebar() {
           label="전공 정보"
           count={
             <Suspense>
-              <MajorCount />
+              <MenuCount load={loadMajors} />
             </Suspense>
           }
         />
@@ -47,12 +57,12 @@ export function Sidebar() {
   );
 }
 
-async function MajorCount() {
-  const majors = await loadMajors();
-  if (!majors) return null;
+async function MenuCount({ load }: { load: () => Promise<unknown[] | null> }) {
+  const items = await load();
+  if (!items) return null;
   return (
     <span className="shrink-0 rounded-full bg-tag px-[9px] py-px text-caption-s text-body shadow-inset">
-      {majors.length}
+      {items.length}
     </span>
   );
 }
