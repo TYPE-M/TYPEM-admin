@@ -17,5 +17,5 @@ export function buttonStyles(
   variant: keyof typeof VARIANTS,
   size: keyof typeof SIZES,
 ) {
-  return `inline-flex shrink-0 items-center justify-center gap-4 rounded-md whitespace-nowrap transition-colors ${VARIANTS[variant]} ${SIZES[size]}`;
+  return `inline-flex shrink-0 items-center justify-center gap-4 rounded-md whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-50 ${VARIANTS[variant]} ${SIZES[size]}`;
 }
