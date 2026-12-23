@@ -4,7 +4,14 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonStyles } from "./button";
 
-export function LoadFailed({ title }: { title: string }) {
+export function LoadFailed({
+  title,
+  retry,
+}: {
+  title: string;
+  /** 없으면 화면을 새로고침한다. */
+  retry?: () => void;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   return (
@@ -13,7 +20,7 @@ export function LoadFailed({ title }: { title: string }) {
       <button
         type="button"
         disabled={pending}
-        onClick={() => startTransition(() => router.refresh())}
+        onClick={() => startTransition(() => (retry ?? router.refresh)())}
         className={buttonStyles("primary", "l")}
       >
         다시 시도
