@@ -61,7 +61,7 @@ async function MenuCount({ load }: { load: () => Promise<unknown[] | null> }) {
   const items = await load();
   if (!items) return null;
   return (
-    <span className="shrink-0 rounded-full bg-tag px-[9px] py-px text-caption-s text-body shadow-inset">
+    <span className="shrink-0 rounded-full bg-tag px-2.25 py-px text-caption-s text-body shadow-inset">
       {items.length}
     </span>
   );

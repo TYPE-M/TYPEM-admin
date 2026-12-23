@@ -38,7 +38,7 @@ export function StageForm({
         {items.map((item, index) => (
           <li
             key={item.itemId ?? `new-${index}`}
-            className="flex items-center gap-4 border-b border-default py-[15.5px]"
+            className="flex items-center gap-4 border-b border-default py-[0.96875rem]"
           >
             <span className="min-w-0 flex-1 text-body-m wrap-anywhere">
               {item.text}
