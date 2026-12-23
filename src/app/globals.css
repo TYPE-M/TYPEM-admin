@@ -95,6 +95,16 @@
     inset 0 -3px 8px rgb(47 99 156 / 0.1), inset -1px 1.5px 2px #fff,
     0 5px 12px rgb(6 38 77 / 0.1);
 
+  --shadow-modal:
+    inset 0 -4px 14px rgb(47 99 156 / 0.1), inset 1px 2px 3px #fff,
+    0 4px 12px rgb(6 38 77 / 0.06), 0 28px 64px rgb(6 38 77 / 0.18);
+  --shadow-toggle:
+    inset 0 -1px 2px rgb(255 255 255 / 0.8),
+    inset 0 2px 5px rgb(47 99 156 / 0.28), 0 2px 6px rgb(6 38 77 / 0.08);
+  --shadow-knob:
+    inset 0 -1px 3px rgb(255 255 255 / 0.9), inset 0 1.5px 2px #fff,
+    0 3px 6px rgb(6 38 77 / 0.2);
+
   --background-image-gloss: linear-gradient(
     rgb(255 255 255 / 0.26),
     rgb(255 255 255 / 0.03) 50%,
@@ -107,6 +117,17 @@
   --background-image-menu-hover: linear-gradient(
     rgb(250 251 253 / 0.96),
     rgb(230 233 237 / 0.92)
+  );
+
+  --background-image-modal: linear-gradient(
+    rgb(255 255 255 / 0.9),
+    rgb(236 244 254 / 0.74)
+  );
+  --background-image-toggle-on: linear-gradient(#b2d0f5, #7dace8);
+  --background-image-toggle-off: linear-gradient(#e2eaf4, #f0f5fb);
+  --background-image-knob: linear-gradient(
+    rgb(255 255 255 / 0.78),
+    rgb(255 255 255 / 0.42)
   );
 
   /* Figma의 Gentle 움직임처럼 끝에서 살짝 지나쳤다가 돌아온다. */
