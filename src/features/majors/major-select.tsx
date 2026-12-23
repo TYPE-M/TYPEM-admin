@@ -37,9 +37,9 @@ export function MajorSelect({
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
           required
-          className="h-14 w-full appearance-none rounded-md border border-default bg-subtle pr-14 pl-4 text-input shadow-inset disabled:text-caption"
+          className="peer select-list h-14 w-full cursor-pointer rounded-md border border-default bg-subtle pr-14 pl-4 text-input shadow-inset disabled:cursor-default disabled:text-caption"
         >
-          <option value="" disabled>
+          <option value="" disabled hidden>
             전공을 골라 주세요
           </option>
           {TRACKS.map(({ track, label }) => (
@@ -56,7 +56,7 @@ export function MajorSelect({
         </select>
         <Icon
           name="chevron-down"
-          className="pointer-events-none absolute top-4 right-4"
+          className="pointer-events-none absolute top-4 right-4 transition-[rotate] duration-300 peer-open:rotate-180 motion-reduce:transition-none"
         />
       </div>
       {hint && (
