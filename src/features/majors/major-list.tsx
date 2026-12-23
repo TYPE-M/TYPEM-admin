@@ -2,15 +2,11 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
-import type { AdminMajor, Track } from "@/lib/api/types";
+import type { AdminMajor } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
+import { TRACKS } from "@/lib/tracks";
 
 type ListedMajor = Pick<AdminMajor, "majorId" | "name" | "track" | "updatedAt">;
-
-const TRACKS: { track: Track; label: string }[] = [
-  { track: "GENERAL", label: "일반 전공" },
-  { track: "SKILL", label: "기능반" },
-];
 
 export function MajorList({ majors }: { majors: ListedMajor[] }) {
   const selectedId = useSelectedLayoutSegment();

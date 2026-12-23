@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState, useTransition } from "react";
+import { useCallback, useEffect, useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { TextArea } from "@/components/ui/text-area";
 import { Toast, type ToastMessage } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
 import { saveMajorAction } from "./actions";
@@ -69,6 +70,7 @@ export function MajorForm({
           value={texts.detail}
           onChange={(detail) => setTexts({ ...texts, detail })}
           disabled={saving}
+          className="min-h-35"
           required
         />
         <TextArea
@@ -76,6 +78,7 @@ export function MajorForm({
           value={texts.seniorAdvice}
           onChange={(seniorAdvice) => setTexts({ ...texts, seniorAdvice })}
           disabled={saving}
+          className="min-h-35"
         />
         <div className="flex justify-end gap-3">
           <button
@@ -97,36 +100,5 @@ export function MajorForm({
       </form>
       <Toast message={toast} onClose={closeToast} />
     </>
-  );
-}
-
-function TextArea({
-  label,
-  value,
-  onChange,
-  disabled,
-  required,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  disabled: boolean;
-  required?: boolean;
-}) {
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-label-s">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        disabled={disabled}
-        required={required}
-        className="field-sizing-content min-h-35 w-full resize-none rounded-md border border-default bg-subtle p-4 text-body-s shadow-inset"
-      />
-    </div>
   );
 }
