@@ -17,11 +17,14 @@ export function QuestionDialog({
   question,
   majors,
   onSaved,
+  onGone,
   onClose,
 }: {
   question?: AdminQuestion;
   majors: MajorOption[];
   onSaved: () => void;
+  /** 다른 곳에서 이미 삭제된 문항일 때 */
+  onGone: () => void;
   onClose: () => void;
 }) {
   const [text, setText] = useState(question?.text ?? "");
@@ -46,10 +49,15 @@ export function QuestionDialog({
         ? updateQuestionAction(question.questionId, changes)
         : createQuestionAction({ majorId, text: sentence });
       // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const reason = await request.catch(() => "인터넷 연결을 확인해 주세요.");
-      setFailure(reason);
-      if (reason) return;
-      onSaved();
+      const result = await request.catch(() => ({
+        failure: "인터넷 연결을 확인해 주세요.",
+      }));
+      if (typeof result === "object") {
+        setFailure(result.failure);
+        return;
+      }
+      if (result === "gone") onGone();
+      else onSaved();
       onClose();
     });
   }

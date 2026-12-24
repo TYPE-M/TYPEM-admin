@@ -48,6 +48,12 @@ export function QuestionManager({
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const shown = questions.filter(filter.matches);
+  const showGone = () =>
+    showToast({
+      tone: "danger",
+      title: "이미 삭제된 문항이에요",
+      description: "목록을 새로 불러왔어요.",
+    });
 
   return (
     <div className="flex flex-col gap-8">
@@ -107,6 +113,7 @@ export function QuestionManager({
                   }
                   onEdit={() => setEditing(question)}
                   onDelete={() => setDeleting(question)}
+                  onGone={showGone}
                   onFail={(description) =>
                     showToast({
                       tone: "danger",
@@ -131,6 +138,7 @@ export function QuestionManager({
                 editing === "new" ? "문항을 추가했어요" : "문항을 저장했어요",
             })
           }
+          onGone={showGone}
           onClose={() => setEditing(null)}
         />
       )}
@@ -140,6 +148,7 @@ export function QuestionManager({
           onDeleted={() =>
             showToast({ tone: "success", title: "문항을 삭제했어요" })
           }
+          onGone={showGone}
           onClose={() => setDeleting(null)}
         />
       )}
@@ -153,12 +162,14 @@ function QuestionRow({
   target,
   onEdit,
   onDelete,
+  onGone,
   onFail,
 }: {
   question: AdminQuestion;
   target: string;
   onEdit: () => void;
   onDelete: () => void;
+  onGone: () => void;
   onFail: (reason: string) => void;
 }) {
   const [active, setActive] = useOptimistic(question.active);
@@ -166,10 +177,11 @@ function QuestionRow({
   function changeActive(next: boolean) {
     startTransition(async () => {
       setActive(next);
-      const reason = await updateQuestionAction(question.questionId, {
+      const result = await updateQuestionAction(question.questionId, {
         active: next,
-      }).catch(() => "인터넷 연결을 확인해 주세요.");
-      if (reason) onFail(reason);
+      }).catch(() => ({ failure: "인터넷 연결을 확인해 주세요." }));
+      if (result === "gone") onGone();
+      else if (typeof result === "object") onFail(result.failure);
     });
   }
 
