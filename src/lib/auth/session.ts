@@ -7,6 +7,8 @@ import { cookieOptions, DAY } from "@/lib/cookies";
 export const ACCESS_COOKIE = "typem_admin_access";
 /** src/proxy.ts의 matcher에도 같은 이름이 있다. */
 export const REFRESH_COOKIE = "typem_admin_refresh";
+/** 서버가 거절한 refresh 토큰을 적어 두는 쿠키 */
+export const REJECTED_COOKIE = "typem_admin_rejected";
 
 // 서버의 refresh 토큰 유효 기간과 같다.
 export const SESSION_COOKIE_OPTIONS = cookieOptions(14 * DAY);
