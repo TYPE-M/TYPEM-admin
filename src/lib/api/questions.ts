@@ -30,3 +30,13 @@ export function updateQuestion(
     bearer(accessToken),
   );
 }
+
+export function deleteQuestion(
+  accessToken: string,
+  questionId: string,
+): Promise<void> {
+  return apiFetch(`/admin/questions/${encodeURIComponent(questionId)}`, {
+    method: "DELETE",
+    headers: bearer(accessToken),
+  });
+}
