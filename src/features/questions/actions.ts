@@ -3,11 +3,15 @@
 import { refresh } from "next/cache";
 import { ApiError } from "@/lib/api/client";
 import { failureReason } from "@/lib/api/failure-reason";
-import { createQuestion, updateQuestion } from "@/lib/api/questions";
+import {
+  createQuestion,
+  deleteQuestion,
+  updateQuestion,
+} from "@/lib/api/questions";
 import type { QuestionChanges } from "@/lib/api/types";
 import { readAccessToken } from "@/lib/auth/session";
 
-/** 아래 두 액션은 저장했으면 null, 실패했으면 이유를 준다. 관리자인지는 TYPEM-server가 확인한다. */
+/** 아래 액션들은 저장했으면 null, 실패했으면 이유를 준다. 관리자인지는 TYPEM-server가 확인한다. */
 export async function createQuestionAction(question: {
   majorId: string;
   text: string;
@@ -22,6 +26,12 @@ export async function updateQuestionAction(
   return save((accessToken) =>
     updateQuestion(accessToken, questionId, changes),
   );
+}
+
+export async function deleteQuestionAction(
+  questionId: string,
+): Promise<string | null> {
+  return save((accessToken) => deleteQuestion(accessToken, questionId));
 }
 
 async function save(

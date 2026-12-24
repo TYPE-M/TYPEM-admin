@@ -12,6 +12,7 @@ import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { updateQuestionAction } from "./actions";
 import { commonLabel } from "./common-label";
+import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { MAJOR_TAG_NAMES } from "./major-tag-names";
 import { QuestionDialog } from "./question-dialog";
 
@@ -44,6 +45,7 @@ export function QuestionManager({
 }) {
   const [filter, setFilter] = useState(FILTERS[0]);
   const [editing, setEditing] = useState<AdminQuestion | "new" | null>(null);
+  const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
   const shown = questions.filter(filter.matches);
@@ -87,7 +89,7 @@ export function QuestionManager({
                 <th className="py-4 font-medium">문항 내용</th>
                 <th className="w-46 py-4 pl-6 font-medium">대상 전공</th>
                 <th className="w-26 py-4 pl-6 font-medium">사용</th>
-                <th className="w-26 py-4 pl-6 font-medium">관리</th>
+                <th className="w-37 py-4 pl-6 font-medium">관리</th>
               </tr>
             </thead>
             <tbody className="block lg:table-row-group">
@@ -105,6 +107,7 @@ export function QuestionManager({
                         question.majorId)
                   }
                   onEdit={() => setEditing(question)}
+                  onDelete={() => setDeleting(question)}
                   onFail={(description) =>
                     setToast({
                       tone: "danger",
@@ -132,6 +135,15 @@ export function QuestionManager({
           onClose={() => setEditing(null)}
         />
       )}
+      {deleting && (
+        <DeleteQuestionDialog
+          question={deleting}
+          onDeleted={() =>
+            setToast({ tone: "success", title: "문항을 삭제했어요" })
+          }
+          onClose={() => setDeleting(null)}
+        />
+      )}
       <Toast message={toast} onClose={closeToast} />
     </div>
   );
@@ -141,11 +153,13 @@ function QuestionRow({
   question,
   target,
   onEdit,
+  onDelete,
   onFail,
 }: {
   question: AdminQuestion;
   target: string;
   onEdit: () => void;
+  onDelete: () => void;
   onFail: (reason: string) => void;
 }) {
   const [active, setActive] = useOptimistic(question.active);
@@ -161,8 +175,8 @@ function QuestionRow({
   }
 
   return (
-    <tr className="flex flex-wrap items-center gap-4 border-b border-default py-4 last:border-b-0 lg:table-row">
-      <td className="w-full text-body-s lg:w-auto">{question.text}</td>
+    <tr className="flex flex-wrap items-center gap-x-2 gap-y-4 border-b border-default py-4 last:border-b-0 lg:table-row">
+      <td className="w-full text-body-s lg:w-auto lg:py-2">{question.text}</td>
       <td className="mr-auto lg:pl-6">
         <Tag>{target}</Tag>
       </td>
@@ -180,14 +194,27 @@ function QuestionRow({
         )}
       </td>
       <td className="lg:py-4 lg:pl-6">
-        <button
-          type="button"
-          aria-label={`수정: ${question.text}`}
-          onClick={onEdit}
-          className={buttonStyles("secondary", "s")}
-        >
-          수정
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            aria-label={`수정: ${question.text}`}
+            onClick={onEdit}
+            className={buttonStyles("secondary", "s")}
+          >
+            수정
+          </button>
+          {/* 성향 문항은 개수가 정해져 있어 지울 수 없다. */}
+          {question.majorId !== null && (
+            <button
+              type="button"
+              aria-label={`삭제: ${question.text}`}
+              onClick={onDelete}
+              className={buttonStyles("secondary", "s")}
+            >
+              삭제
+            </button>
+          )}
+        </div>
       </td>
     </tr>
   );
