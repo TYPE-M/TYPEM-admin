@@ -22,16 +22,19 @@ export async function saveMajorAction(
     const { majors } = await getMajors(accessToken);
     const major = majors.find((item) => item.majorId === majorId);
     if (!major) return { failure: "없는 전공이에요." };
-    if (!isSameTexts(readTexts(major), base)) {
+    const current = readTexts(major);
+    if (isSameTexts(current, base)) {
+      await updateMajor(accessToken, majorId, {
+        description: major.description,
+        coreSkills: major.coreSkills,
+        detail: next.detail,
+        seniorAdvice: next.seniorAdvice || null,
+      });
+    } else if (!isSameTexts(current, next)) {
       refresh();
       return "conflict";
     }
-    await updateMajor(accessToken, majorId, {
-      description: major.description,
-      coreSkills: major.coreSkills,
-      detail: next.detail,
-      seniorAdvice: next.seniorAdvice || null,
-    });
+    // 지난번에 저장은 됐는데 응답만 받지 못했으면 다시 보내지 않고 저장한 것으로 본다.
   } catch (error) {
     console.error("전공 정보를 저장하지 못했습니다.", error);
     return { failure: failureReason(error) };
