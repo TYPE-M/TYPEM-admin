@@ -6,7 +6,7 @@ import { failureReason } from "@/lib/api/failure-reason";
 import { getRoadmap, updateRoadmap } from "@/lib/api/roadmaps";
 import type { RoadmapStage } from "@/lib/api/types";
 import { readAccessToken } from "@/lib/auth/session";
-import { isSameRoadmap } from "./same-roadmap";
+import { isAlreadySaved, isSameRoadmap } from "./same-roadmap";
 
 /**
  * 고치기 시작할 때의 로드맵(base)이 서버에 그대로 있을 때만 저장한다. 그 사이 바뀌었으면 conflict를 준다.
@@ -18,12 +18,15 @@ export async function saveRoadmapAction(
   stages: RoadmapStage[],
 ): Promise<"saved" | "conflict" | { failure: string }> {
   try {
-    // 그대로 덮어쓰면 다른 관리자가 추가한 항목이 학생들의 체크 기록과 함께 지워진다.
-    if (!isSameRoadmap(await getRoadmap(majorId), base)) {
+    const current = await getRoadmap(majorId);
+    if (isSameRoadmap(current, base)) {
+      await updateRoadmap((await readAccessToken()) ?? "", majorId, stages);
+    } else if (!isAlreadySaved(current, stages)) {
+      // 그대로 덮어쓰면 다른 관리자가 추가한 항목이 학생들의 체크 기록과 함께 지워진다.
       refresh();
       return "conflict";
     }
-    await updateRoadmap((await readAccessToken()) ?? "", majorId, stages);
+    // 지난번에 저장은 됐는데 응답만 받지 못했으면 다시 보내지 않고 저장한 것으로 본다.
   } catch (error) {
     console.error("로드맵을 저장하지 못했습니다.", error);
     if (error instanceof ApiError && error.code === "ROADMAP_ITEM_NOT_FOUND") {
