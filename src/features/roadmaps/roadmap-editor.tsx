@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
-import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { Toast, useToast } from "@/components/ui/toast";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { RoadmapItem, RoadmapStage } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
@@ -34,11 +34,10 @@ export function RoadmapEditor({
   const [stageOpen, setStageOpen] = useState(false);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
-  const closeToast = useCallback(() => setToast(null), []);
   // 화면을 옮겨도 상태가 남아서, 돌아왔을 때 지난 알림이 다시 보이지 않게 한다.
-  useEffect(() => closeToast, [closeToast]);
+  useEffect(() => hideToast, [hideToast]);
 
   const stages = draft ?? saved;
   const stage = stages[selected] ?? stages[0];
@@ -76,7 +75,7 @@ export function RoadmapEditor({
         () => "인터넷 연결을 확인해 주세요.",
       );
       if (failure) {
-        setToast({
+        showToast({
           tone: "danger",
           title: "저장하지 못했어요",
           description: failure,
@@ -85,7 +84,7 @@ export function RoadmapEditor({
       }
       // 새로 가져온 로드맵과 함께 바뀌어야 고치기 전 내용이 잠깐 보이지 않는다.
       startSaving(discard);
-      setToast({
+      showToast({
         tone: "success",
         title: `${major.name} 로드맵을 저장했어요`,
       });
@@ -188,7 +187,7 @@ export function RoadmapEditor({
           onClose={() => setConfirming(false)}
         />
       )}
-      <Toast message={toast} onClose={closeToast} />
+      <Toast toast={toast} onClose={hideToast} />
     </div>
   );
 }
