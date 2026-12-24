@@ -58,3 +58,12 @@ it("다른 관리자가 먼저 고쳤으면 저장하지 않고 새 내용을 �
   expect(findSave()).toBeUndefined();
   expect(refresh).toHaveBeenCalledOnce();
 });
+
+it("지난번 저장의 응답만 받지 못했으면 다시 저장하지 않고 저장한 것으로 본다", async () => {
+  const base = { detail: "예전 설명", seniorAdvice: "" };
+  await expect(
+    saveMajorAction("ai", base, { ...base, detail: "설명" }),
+  ).resolves.toBe("saved");
+  expect(findSave()).toBeUndefined();
+  expect(refresh).toHaveBeenCalledOnce();
+});
