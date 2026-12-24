@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
+import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { Toast, useToast } from "@/components/ui/toast";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
@@ -13,8 +14,15 @@ import { saveRoadmapAction } from "./actions";
 import { ItemDialog } from "./item-dialog";
 import { RemoveDialog } from "./remove-dialog";
 import { findRemovedItems } from "./removed-items";
+import { isSameRoadmap } from "./same-roadmap";
 import { StageForm } from "./stage-form";
 import { StageList } from "./stage-list";
+
+type Draft = {
+  /** 고치기 시작할 때 서버에 있던 로드맵 */
+  base: RoadmapStage[];
+  stages: RoadmapStage[];
+};
 
 export function RoadmapEditor({
   description,
@@ -29,27 +37,31 @@ export function RoadmapEditor({
 }) {
   const router = useRouter();
   // 고친 것이 없으면 null. 서버가 로드맵을 통째로 받아서 모든 단계를 함께 들고 있다.
-  const [draft, setDraft] = useState<RoadmapStage[] | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
   const [selected, setSelected] = useState(0);
   const [stageOpen, setStageOpen] = useState(false);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [conflicted, setConflicted] = useState(false);
   const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
   // 화면을 옮겨도 상태가 남아서, 돌아왔을 때 지난 알림이 다시 보이지 않게 한다.
   useEffect(() => hideToast, [hideToast]);
 
-  const stages = draft ?? saved;
+  const dirty = draft !== null && !isSameRoadmap(draft.stages, draft.base);
+  const { base, stages } = dirty ? draft : { base: saved, stages: saved };
   const stage = stages[selected] ?? stages[0];
-  const dirty = JSON.stringify(stages) !== JSON.stringify(saved);
-  const removed = findRemovedItems(saved, stages);
+  const removed = findRemovedItems(base, stages);
   const discard = () => setDraft(null);
   useLeaveWarning(dirty, discard);
 
   function changeItems(items: RoadmapItem[]) {
-    setDraft(
-      stages.map((item) => (item === stage ? { ...item, items } : item)),
-    );
+    setDraft({
+      base,
+      stages: stages.map((item) =>
+        item === stage ? { ...item, items } : item,
+      ),
+    });
   }
 
   function submitItem(next: RoadmapItem) {
@@ -71,14 +83,18 @@ export function RoadmapEditor({
     setConfirming(false);
     startSaving(async () => {
       // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const failure = await saveRoadmapAction(major.majorId, stages).catch(
-        () => "인터넷 연결을 확인해 주세요.",
+      const result = await saveRoadmapAction(major.majorId, base, stages).catch(
+        () => ({ failure: "인터넷 연결을 확인해 주세요." }),
       );
-      if (failure) {
+      if (result === "conflict") {
+        setConflicted(true);
+        return;
+      }
+      if (typeof result === "object") {
         showToast({
           tone: "danger",
           title: "저장하지 못했어요",
-          description: failure,
+          description: result.failure,
         });
         return;
       }
@@ -185,6 +201,15 @@ export function RoadmapEditor({
           items={removed}
           onConfirm={save}
           onClose={() => setConfirming(false)}
+        />
+      )}
+      {conflicted && (
+        <ConflictDialog
+          onReload={() => {
+            discard();
+            setConflicted(false);
+          }}
+          onClose={() => setConflicted(false)}
         />
       )}
       <Toast toast={toast} onClose={hideToast} />
