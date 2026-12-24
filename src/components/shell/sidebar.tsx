@@ -47,6 +47,7 @@ export function Sidebar() {
         <form action={logoutAction}>
           <button
             type="submit"
+            data-leaves
             className="rounded-sm px-2 py-1.5 text-caption-m text-body hover:bg-subtle"
           >
             로그아웃
