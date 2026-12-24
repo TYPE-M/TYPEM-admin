@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 // TypeScript에 아직 없는 브라우저 API다.
 declare global {
   interface Window {
-    navigation?: { currentEntry: { key: string } | null };
+    navigation?: { currentEntry: { key: string; index: number } | null };
   }
 }
 

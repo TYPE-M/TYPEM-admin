@@ -9,10 +9,13 @@ import { deleteQuestionAction } from "./actions";
 export function DeleteQuestionDialog({
   question,
   onDeleted,
+  onGone,
   onClose,
 }: {
   question: AdminQuestion;
   onDeleted: () => void;
+  /** 다른 곳에서 이미 삭제된 문항일 때 */
+  onGone: () => void;
   onClose: () => void;
 }) {
   const [failure, setFailure] = useState<string | null>(null);
@@ -21,12 +24,15 @@ export function DeleteQuestionDialog({
   function remove() {
     startDeleting(async () => {
       // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const reason = await deleteQuestionAction(question.questionId).catch(
-        () => "인터넷 연결을 확인해 주세요.",
+      const result = await deleteQuestionAction(question.questionId).catch(
+        () => ({ failure: "인터넷 연결을 확인해 주세요." }),
       );
-      setFailure(reason);
-      if (reason) return;
-      onDeleted();
+      if (typeof result === "object") {
+        setFailure(result.failure);
+        return;
+      }
+      if (result === "gone") onGone();
+      else onDeleted();
       onClose();
     });
   }
