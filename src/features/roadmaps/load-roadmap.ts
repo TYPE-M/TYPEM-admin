@@ -9,8 +9,7 @@ export async function loadRoadmap(
 ): Promise<RoadmapStage[] | null> {
   await connection();
   try {
-    const { stages } = await getRoadmap(majorId);
-    return stages.map(({ title, items }) => ({ title, items }));
+    return await getRoadmap(majorId);
   } catch (error) {
     console.error("로드맵을 불러오지 못했습니다.", error);
     return null;

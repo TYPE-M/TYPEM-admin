@@ -3,25 +3,36 @@
 import { refresh } from "next/cache";
 import { ApiError } from "@/lib/api/client";
 import { failureReason } from "@/lib/api/failure-reason";
-import { updateRoadmap } from "@/lib/api/roadmaps";
+import { getRoadmap, updateRoadmap } from "@/lib/api/roadmaps";
 import type { RoadmapStage } from "@/lib/api/types";
 import { readAccessToken } from "@/lib/auth/session";
+import { isSameRoadmap } from "./same-roadmap";
 
-/** 저장했으면 null, 실패했으면 이유를 준다. 관리자인지는 TYPEM-server가 확인한다. */
+/**
+ * 고치기 시작할 때의 로드맵(base)이 서버에 그대로 있을 때만 저장한다. 그 사이 바뀌었으면 conflict를 준다.
+ * 관리자인지는 TYPEM-server가 확인한다.
+ */
 export async function saveRoadmapAction(
   majorId: string,
+  base: RoadmapStage[],
   stages: RoadmapStage[],
-): Promise<string | null> {
+): Promise<"saved" | "conflict" | { failure: string }> {
   try {
+    // 그대로 덮어쓰면 다른 관리자가 추가한 항목이 학생들의 체크 기록과 함께 지워진다.
+    if (!isSameRoadmap(await getRoadmap(majorId), base)) {
+      refresh();
+      return "conflict";
+    }
     await updateRoadmap((await readAccessToken()) ?? "", majorId, stages);
   } catch (error) {
     console.error("로드맵을 저장하지 못했습니다.", error);
     if (error instanceof ApiError && error.code === "ROADMAP_ITEM_NOT_FOUND") {
-      return "다른 사람이 먼저 항목을 지웠어요. 새로고침한 뒤 다시 고쳐 주세요.";
+      refresh();
+      return "conflict";
     }
-    return failureReason(error);
+    return { failure: failureReason(error) };
   }
   // 새 항목의 id를 받아야 다음에 저장할 때 체크 기록이 남는다.
   refresh();
-  return null;
+  return "saved";
 }
