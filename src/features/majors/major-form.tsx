@@ -6,6 +6,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
 import { saveMajorAction } from "./actions";
+import { isSameTexts } from "./major-texts";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 export function MajorForm({
@@ -17,16 +18,22 @@ export function MajorForm({
   name: string;
   saved: MajorTexts;
 }) {
-  const [texts, setTexts] = useState(saved);
+  // 고친 것이 없으면 null. base는 고치기 시작할 때 서버에 있던 글이다.
+  const [draft, setDraft] = useState<{
+    base: MajorTexts;
+    texts: MajorTexts;
+  } | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
   // 화면을 옮겨도 상태가 남아서, 돌아왔을 때 지난 알림이 다시 보이지 않게 한다.
   useEffect(() => hideToast, [hideToast]);
 
-  const dirty =
-    texts.detail !== saved.detail || texts.seniorAdvice !== saved.seniorAdvice;
-  const reset = () => setTexts(saved);
-  useLeaveWarning(dirty, reset);
+  const dirty = draft !== null && !isSameTexts(draft.texts, draft.base);
+  const { base, texts } = dirty ? draft : { base: saved, texts: saved };
+  const change = (changed: Partial<MajorTexts>) =>
+    setDraft({ base, texts: { ...texts, ...changed } });
+  const discard = () => setDraft(null);
+  useLeaveWarning(dirty, discard);
 
   function save() {
     const next = {
@@ -46,7 +53,8 @@ export function MajorForm({
         });
         return;
       }
-      setTexts(next);
+      // 새로 가져온 글과 함께 바뀌어야 고치기 전 글이 잠깐 보이지 않는다.
+      startSaving(discard);
       showToast({ tone: "success", title: `${name} 정보를 저장했어요` });
     });
   }
@@ -67,7 +75,7 @@ export function MajorForm({
         <TextArea
           label="전공 설명"
           value={texts.detail}
-          onChange={(detail) => setTexts({ ...texts, detail })}
+          onChange={(detail) => change({ detail })}
           disabled={saving}
           className="min-h-35"
           required
@@ -76,7 +84,7 @@ export function MajorForm({
         <TextArea
           label="선배 조언"
           value={texts.seniorAdvice}
-          onChange={(seniorAdvice) => setTexts({ ...texts, seniorAdvice })}
+          onChange={(seniorAdvice) => change({ seniorAdvice })}
           disabled={saving}
           maxLength={21845}
           className="min-h-35"
@@ -84,7 +92,7 @@ export function MajorForm({
         <div className="flex justify-end gap-3">
           <button
             type="button"
-            onClick={reset}
+            onClick={discard}
             disabled={!dirty || saving}
             className={buttonStyles("secondary", "m")}
           >
