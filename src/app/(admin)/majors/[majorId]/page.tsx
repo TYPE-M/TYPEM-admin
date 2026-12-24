@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { loadMajors } from "@/features/majors/load-majors";
 import { MajorForm } from "@/features/majors/major-form";
+import { readTexts } from "@/features/majors/major-texts";
 import { ROUTES } from "@/lib/routes";
 
 type Props = PageProps<"/majors/[majorId]">;
@@ -39,10 +40,7 @@ async function MajorEditor({ params }: Pick<Props, "params">) {
     <MajorForm
       majorId={major.majorId}
       name={major.name}
-      saved={{
-        detail: major.detail ?? "",
-        seniorAdvice: major.seniorAdvice ?? "",
-      }}
+      saved={readTexts(major)}
     />
   );
 }
