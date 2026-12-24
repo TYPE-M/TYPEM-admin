@@ -1,12 +1,12 @@
 "use client";
 
-import { startTransition, useCallback, useOptimistic, useState } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { TAB_LIST, tabStyles } from "@/components/ui/tab-styles";
 import { Tag } from "@/components/ui/tag";
-import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { Toast, useToast } from "@/components/ui/toast";
 import { Toggle } from "@/components/ui/toggle";
 import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
@@ -46,8 +46,7 @@ export function QuestionManager({
   const [filter, setFilter] = useState(FILTERS[0]);
   const [editing, setEditing] = useState<AdminQuestion | "new" | null>(null);
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-  const closeToast = useCallback(() => setToast(null), []);
+  const { toast, showToast, hideToast } = useToast();
   const shown = questions.filter(filter.matches);
 
   return (
@@ -109,7 +108,7 @@ export function QuestionManager({
                   onEdit={() => setEditing(question)}
                   onDelete={() => setDeleting(question)}
                   onFail={(description) =>
-                    setToast({
+                    showToast({
                       tone: "danger",
                       title: "바꾸지 못했어요",
                       description,
@@ -126,7 +125,7 @@ export function QuestionManager({
           question={editing === "new" ? undefined : editing}
           majors={majors}
           onSaved={() =>
-            setToast({
+            showToast({
               tone: "success",
               title:
                 editing === "new" ? "문항을 추가했어요" : "문항을 저장했어요",
@@ -139,12 +138,12 @@ export function QuestionManager({
         <DeleteQuestionDialog
           question={deleting}
           onDeleted={() =>
-            setToast({ tone: "success", title: "문항을 삭제했어요" })
+            showToast({ tone: "success", title: "문항을 삭제했어요" })
           }
           onClose={() => setDeleting(null)}
         />
       )}
-      <Toast message={toast} onClose={closeToast} />
+      <Toast toast={toast} onClose={hideToast} />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { TextArea } from "@/components/ui/text-area";
-import { Toast, type ToastMessage } from "@/components/ui/toast";
+import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
 import { saveMajorAction } from "./actions";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
@@ -18,11 +18,10 @@ export function MajorForm({
   saved: MajorTexts;
 }) {
   const [texts, setTexts] = useState(saved);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
-  const closeToast = useCallback(() => setToast(null), []);
   // 화면을 옮겨도 상태가 남아서, 돌아왔을 때 지난 알림이 다시 보이지 않게 한다.
-  useEffect(() => closeToast, [closeToast]);
+  useEffect(() => hideToast, [hideToast]);
 
   const dirty =
     texts.detail !== saved.detail || texts.seniorAdvice !== saved.seniorAdvice;
@@ -40,7 +39,7 @@ export function MajorForm({
         () => "인터넷 연결을 확인해 주세요.",
       );
       if (failure) {
-        setToast({
+        showToast({
           tone: "danger",
           title: "저장하지 못했어요",
           description: failure,
@@ -48,7 +47,7 @@ export function MajorForm({
         return;
       }
       setTexts(next);
-      setToast({ tone: "success", title: `${name} 정보를 저장했어요` });
+      showToast({ tone: "success", title: `${name} 정보를 저장했어요` });
     });
   }
 
@@ -100,7 +99,7 @@ export function MajorForm({
           </button>
         </div>
       </form>
-      <Toast message={toast} onClose={closeToast} />
+      <Toast toast={toast} onClose={hideToast} />
     </>
   );
 }
