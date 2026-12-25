@@ -3,6 +3,13 @@ import type { ErrorResponse } from "./types";
 
 const API_PREFIX = "/api/v1";
 
+/** 서버의 응답을 기다리는 시간. 넘으면 다른 오류처럼 실패한다. */
+export const TIMEOUT_MS = {
+  read: 10_000,
+  /** 저장하거나 토큰을 바꾸는 요청. 중간에 끊으면 서버가 끝냈는지 알 수 없어서 더 기다린다. */
+  write: 25_000,
+};
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -14,7 +21,10 @@ export class ApiError extends Error {
   }
 }
 
-/** TYPEM-server를 호출한다. path는 /api/v1 뒤의 경로다. 실패하면 ApiError를 던진다. */
+/**
+ * TYPEM-server를 호출한다. path는 /api/v1 뒤의 경로다. 서버가 오류로 답하면 ApiError를 던진다.
+ * 서버에 연결하지 못하거나 시간이 넘으면 fetch의 에러를 그대로 던진다.
+ */
 export async function apiFetch<T>(
   path: string,
   init?: RequestInit,
@@ -22,7 +32,12 @@ export async function apiFetch<T>(
   const baseUrl = process.env.API_BASE_URL;
   if (!baseUrl) throw new Error("API_BASE_URL 환경 변수가 없습니다.");
 
-  const response = await fetch(`${baseUrl}${API_PREFIX}${path}`, init);
+  const response = await fetch(`${baseUrl}${API_PREFIX}${path}`, {
+    ...init,
+    signal: AbortSignal.timeout(
+      init?.method ? TIMEOUT_MS.write : TIMEOUT_MS.read,
+    ),
+  });
   if (!response.ok) throw await toApiError(response);
   // 저장 요청은 본문 없이 성공할 수 있다.
   const body = await response.text();
