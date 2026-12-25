@@ -1,6 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { ApiError } from "@/lib/api/client";
 import { failureReason } from "@/lib/api/failure-reason";
 import { getMajors, updateMajor } from "@/lib/api/majors";
 import type { MajorTexts } from "@/lib/api/types";
@@ -29,6 +30,8 @@ export async function saveMajorAction(
         coreSkills: major.coreSkills,
         detail: next.detail,
         seniorAdvice: next.seniorAdvice || null,
+        // 확인한 뒤 저장하기 전에 바뀌는 경우는 서버가 버전으로 막는다.
+        version: major.version,
       });
     } else if (!isSameTexts(current, next)) {
       refresh();
@@ -37,6 +40,10 @@ export async function saveMajorAction(
     // 지난번에 저장은 됐는데 응답만 받지 못했으면 다시 보내지 않고 저장한 것으로 본다.
   } catch (error) {
     console.error("전공 정보를 저장하지 못했습니다.", error);
+    if (error instanceof ApiError && error.code === "EDIT_CONFLICT") {
+      refresh();
+      return "conflict";
+    }
     return { failure: failureReason(error) };
   }
   // 목록의 수정한 날짜도 새로 가져온다.

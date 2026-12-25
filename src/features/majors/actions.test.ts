@@ -15,6 +15,7 @@ const MAJOR = {
   detail: "설명",
   coreSkills: ["Python"],
   seniorAdvice: null,
+  version: 7,
 };
 
 const findSave = () =>
@@ -23,6 +24,7 @@ const findSave = () =>
 beforeEach(() => {
   vi.stubEnv("API_BASE_URL", "http://api.test");
   vi.stubGlobal("fetch", fetchMock);
+  vi.spyOn(console, "error").mockImplementation(() => {});
   fetchMock.mockImplementation(async (_url, init) =>
     init?.method === "PUT"
       ? new Response()
@@ -33,11 +35,12 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   fetchMock.mockReset();
   refresh.mockReset();
 });
 
-it("그 사이 바뀌지 않았으면 고치지 않은 값과 함께 저장한다", async () => {
+it("그 사이 바뀌지 않았으면 고치지 않은 값, 읽은 버전과 함께 저장한다", async () => {
   const base = { detail: "설명", seniorAdvice: "" };
   await expect(
     saveMajorAction("ai", base, { ...base, detail: "새 설명" }),
@@ -47,6 +50,7 @@ it("그 사이 바뀌지 않았으면 고치지 않은 값과 함께 저장한�
     detail: "새 설명",
     coreSkills: ["Python"],
     seniorAdvice: null,
+    version: 7,
   });
 });
 
@@ -65,5 +69,18 @@ it("지난번 저장의 응답만 받지 못했으면 다시 저장하지 않고
     saveMajorAction("ai", base, { ...base, detail: "설명" }),
   ).resolves.toBe("saved");
   expect(findSave()).toBeUndefined();
+  expect(refresh).toHaveBeenCalledOnce();
+});
+
+it("확인한 직후에 다른 관리자가 저장했으면 새 내용을 불러온다", async () => {
+  fetchMock.mockImplementation(async (_url, init) =>
+    init?.method === "PUT"
+      ? Response.json({ code: "EDIT_CONFLICT" }, { status: 409 })
+      : Response.json({ majors: [MAJOR] }),
+  );
+  const base = { detail: "설명", seniorAdvice: "" };
+  await expect(
+    saveMajorAction("ai", base, { ...base, detail: "새 설명" }),
+  ).resolves.toBe("conflict");
   expect(refresh).toHaveBeenCalledOnce();
 });

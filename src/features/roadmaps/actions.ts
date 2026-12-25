@@ -19,9 +19,13 @@ export async function saveRoadmapAction(
 ): Promise<"saved" | "conflict" | { failure: string }> {
   try {
     const current = await getRoadmap(majorId);
-    if (isSameRoadmap(current, base)) {
-      await updateRoadmap((await readAccessToken()) ?? "", majorId, stages);
-    } else if (!isAlreadySaved(current, stages)) {
+    if (isSameRoadmap(current.stages, base)) {
+      // 확인한 뒤 저장하기 전에 바뀌는 경우는 서버가 버전으로 막는다.
+      await updateRoadmap((await readAccessToken()) ?? "", majorId, {
+        version: current.version,
+        stages,
+      });
+    } else if (!isAlreadySaved(current.stages, stages)) {
       // 그대로 덮어쓰면 다른 관리자가 추가한 항목이 학생들의 체크 기록과 함께 지워진다.
       refresh();
       return "conflict";
@@ -29,7 +33,7 @@ export async function saveRoadmapAction(
     // 지난번에 저장은 됐는데 응답만 받지 못했으면 다시 보내지 않고 저장한 것으로 본다.
   } catch (error) {
     console.error("로드맵을 저장하지 못했습니다.", error);
-    if (error instanceof ApiError && error.code === "ROADMAP_ITEM_NOT_FOUND") {
+    if (error instanceof ApiError && error.code === "EDIT_CONFLICT") {
       refresh();
       return "conflict";
     }
