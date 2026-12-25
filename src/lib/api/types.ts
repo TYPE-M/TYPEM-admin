@@ -17,6 +17,8 @@ export type AdminMajor = {
   seniorAdvice: string | null;
   /** 시간대가 없는 한국 시간 */
   updatedAt: string;
+  /** 저장할 때 그대로 보내면 그 사이 바뀌었는지 서버가 확인한다. */
+  version: number;
 };
 
 export type MajorTexts = { detail: string; seniorAdvice: string };
@@ -45,6 +47,12 @@ export type RoadmapItem = {
 };
 
 export type RoadmapStage = { title: string; items: RoadmapItem[] };
+
+export type Roadmap = {
+  /** 저장할 때 그대로 보내면 그 사이 바뀌었는지 서버가 확인한다. */
+  version: number;
+  stages: RoadmapStage[];
+};
 
 export type ErrorResponse = {
   status: number;
