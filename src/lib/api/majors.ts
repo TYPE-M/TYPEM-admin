@@ -11,13 +11,13 @@ export function getMajors(
   });
 }
 
-/** 전공 정보를 통째로 바꾼다. 고치지 않은 값도 같이 보내야 한다. */
+/** 전공 정보를 통째로 바꾼다. 고치지 않은 값도 같이 보내야 한다. 버전이 다르면 EDIT_CONFLICT를 던진다. */
 export function updateMajor(
   accessToken: string,
   majorId: string,
   major: Pick<
     AdminMajor,
-    "description" | "detail" | "coreSkills" | "seniorAdvice"
+    "description" | "detail" | "coreSkills" | "seniorAdvice" | "version"
   >,
 ): Promise<void> {
   return put(
