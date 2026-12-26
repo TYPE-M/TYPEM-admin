@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
@@ -45,8 +45,6 @@ export function RoadmapEditor({
   const [conflicted, setConflicted] = useState(false);
   const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
-  // 화면을 옮겨도 상태가 남아서, 돌아왔을 때 지난 알림이 다시 보이지 않게 한다.
-  useEffect(() => hideToast, [hideToast]);
 
   const dirty = draft !== null && !isSameRoadmap(draft.stages, draft.base);
   const { base, stages } = dirty ? draft : { base: saved, stages: saved };
