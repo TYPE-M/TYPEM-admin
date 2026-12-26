@@ -52,7 +52,11 @@ export function RoadmapEditor({
   const { base, stages } = dirty ? draft : { base: saved, stages: saved };
   const stage = stages[selected] ?? stages[0];
   const removed = findRemovedItems(base, stages);
-  const discard = () => setDraft(null);
+  function discard() {
+    setDraft(null);
+    // 열린 창이 방금 버린 항목을 가리키면, 거기서 고친 내용이 말없이 사라진다.
+    setEditing(null);
+  }
   useLeaveWarning(dirty, discard);
 
   function changeItems(items: RoadmapItem[]) {
