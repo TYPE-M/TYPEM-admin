@@ -4,11 +4,12 @@ export function confirmLeave(): boolean {
   return window.confirm("저장하지 않은 내용이 있어요. 저장하지 않고 나갈까요?");
 }
 
-let popStateGuard: ((event: PopStateEvent) => void) | null = null;
+/** 물어봐야 하는 곳들. 화면 위에 창이 열려 있으면 나중에 들어온 창만 묻는다. */
+let popStateGuards: ((event: PopStateEvent) => void)[] = [];
 
 /** src/instrumentation-client.ts가 뒤로 가기와 앞으로 가기를 Next.js보다 먼저 알려준다. */
 export function guardPopState(event: PopStateEvent) {
-  popStateGuard?.(event);
+  popStateGuards.at(-1)?.(event);
 }
 
 /**
@@ -55,12 +56,14 @@ export function useLeaveWarning(dirty: boolean, onDiscard: () => void) {
     }
 
     window.addEventListener("beforeunload", handleBeforeUnload);
-    popStateGuard = handlePopState;
+    popStateGuards = [...popStateGuards, handlePopState];
     // 링크가 화면을 옮기기 전에 먼저 받는다.
     document.addEventListener("click", handleClick, { capture: true });
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
-      popStateGuard = null;
+      popStateGuards = popStateGuards.filter(
+        (guard) => guard !== handlePopState,
+      );
       document.removeEventListener("click", handleClick, { capture: true });
     };
   }, [dirty]);
