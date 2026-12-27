@@ -195,6 +195,7 @@ export function RoadmapEditor({
         <ItemDialog
           item={editing === "new" ? undefined : stage.items[editing]}
           onSubmit={submitItem}
+          onLeave={discard}
           onClose={() => setEditing(null)}
         />
       )}
