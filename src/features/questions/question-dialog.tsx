@@ -7,6 +7,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { Toggle } from "@/components/ui/toggle";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion, QuestionChanges } from "@/lib/api/types";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 import { createQuestionAction, updateQuestionAction } from "./actions";
 import { commonLabel } from "./common-label";
 
@@ -42,6 +43,8 @@ export function QuestionDialog({
   if (question && active !== question.active) changes.active = active;
   const complete = sentence && (isCommon || majorId);
   const changed = Object.keys(changes).length > 0;
+  const dirty = question ? changed : Boolean(sentence || majorId);
+  useLeaveWarning(dirty && !saving, onClose);
 
   function save() {
     startSaving(async () => {

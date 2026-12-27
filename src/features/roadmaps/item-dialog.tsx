@@ -5,6 +5,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { TextField } from "@/components/ui/text-field";
 import type { RoadmapItem } from "@/lib/api/types";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 const MAX_LENGTH = 255;
 const MAX_URL_LENGTH = 1000;
@@ -13,10 +14,13 @@ const MAX_URL_LENGTH = 1000;
 export function ItemDialog({
   item,
   onSubmit,
+  onLeave,
   onClose,
 }: {
   item?: RoadmapItem;
   onSubmit: (item: RoadmapItem) => void;
+  /** 쓰던 내용을 저장하지 않고 다른 화면으로 갈 때 */
+  onLeave: () => void;
   onClose: () => void;
 }) {
   const [text, setText] = useState(item?.text ?? "");
@@ -25,6 +29,11 @@ export function ItemDialog({
   const hasResource = Boolean(title.trim() || url.trim());
   const complete =
     text.trim() && (!hasResource || (title.trim() && url.trim()));
+  const dirty =
+    text !== (item?.text ?? "") ||
+    title !== (item?.resource?.title ?? "") ||
+    url !== (item?.resource?.url ?? "");
+  useLeaveWarning(dirty, onLeave);
 
   return (
     <Dialog title={item ? "항목 수정" : "항목 추가"} onClose={onClose}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { useScreenLeave } from "@/lib/use-screen-leave";
 
 const TONES = {
   success: "border-success bg-success text-success",
@@ -42,6 +43,9 @@ export function Toast({
   toast: ToastState;
   onClose: () => void;
 }) {
+  // 돌아왔을 때 지난 알림이 다시 보이지 않게 한다.
+  useScreenLeave(onClose);
+
   return (
     <div
       role="status"

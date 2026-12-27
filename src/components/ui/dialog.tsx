@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useScreenLeave } from "@/lib/use-screen-leave";
 
 /** 화면에 나타나면 바로 열리고, 사라지면 닫힌다. */
 export function Dialog({
@@ -10,7 +11,7 @@ export function Dialog({
   children,
 }: {
   title: string;
-  /** Esc를 눌러도 닫히지 않게 한다. */
+  /** Esc를 누르거나 화면을 옮겨도 닫히지 않게 한다. */
   locked?: boolean;
   onClose: () => void;
   children: ReactNode;
@@ -24,6 +25,11 @@ export function Dialog({
     // 사라지기 전에 닫아야 창을 연 버튼으로 초점이 돌아간다.
     return () => dialog?.close();
   }, []);
+
+  // 돌아왔을 때 창이 다시 열려 있지 않게 한다.
+  useScreenLeave(() => {
+    if (!locked) onClose();
+  });
 
   return (
     <dialog
