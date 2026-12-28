@@ -1,0 +1,36 @@
+# 학교 서버(GSMSV VM)용 설정. scripts/deploy.sh가 실행한다.
+name: typem-admin
+
+services:
+  admin:
+    image: ${IMAGE:?배포 스크립트가 넣는 값입니다}
+    restart: unless-stopped
+    # GSMSV 프록시가 VM의 내부 IP로 접속하므로 127.0.0.1로 묶지 않는다.
+    ports:
+      - "3001:3001"
+    environment:
+      # 같은 VM에서 돌아가는 TYPEM-server
+      API_BASE_URL: http://server:8080
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/icon.svg').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+# TYPEM-server의 compose가 만든 네트워크에 들어간다. (MTU 1400도 그쪽에서 설정한다)
+networks:
+  default:
+    name: typem_default
+    external: true

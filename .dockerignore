@@ -1,0 +1,9 @@
+.git
+.github
+.next
+node_modules
+scripts
+.env*
+*.md
+Dockerfile
+docker-compose.prod.yml
