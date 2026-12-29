@@ -7,10 +7,20 @@ const FRAME_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
 ];
 
+/** 백엔드는 밖에서 접속할 주소가 없어서, API 문서(Swagger)만 이 주소로 보여 준다. */
+const API_BASE_URL = process.env.API_BASE_URL || "http://server:8080";
+const API_DOCS_PATHS = ["/swagger-ui/:path*", "/v3/api-docs/:path*"];
+
 const nextConfig: NextConfig = {
   // Docker 이미지에 실행에 필요한 파일만 담는다.
   output: "standalone",
   headers: async () => [{ source: "/:path*", headers: FRAME_HEADERS }],
+  // 이 주소는 빌드할 때 정해진다.
+  rewrites: async () =>
+    API_DOCS_PATHS.map((path) => ({
+      source: path,
+      destination: `${API_BASE_URL}${path}`,
+    })),
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
