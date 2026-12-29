@@ -6,7 +6,7 @@ const VARIANTS = {
     "bg-surface text-title shadow-raised inset-ring inset-ring-[#d7e1ec] hover:bg-subtle",
   /** 되돌릴 수 없는 동작에만 쓴다. */
   danger:
-    "bg-[#b92c2c] bg-linear-to-b from-white/26 to-transparent text-on-brand shadow-danger hover:bg-[#a92525]",
+    "bg-[#e86c6c] bg-linear-to-b from-white/26 to-transparent text-on-brand shadow-danger hover:bg-[#d65454]",
   datagsm: "bg-black text-on-brand shadow-accent hover:bg-[#1f1f1f]",
 };
 
