@@ -2,12 +2,14 @@ name: CI
 
 on:
   pull_request:
+  # 배포하기 전에 deploy.yml이 같은 검사를 돌린다.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,3 +41,18 @@ jobs:
 
       - name: 빌드
         run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 이미지 빌드
+        run: docker build -t typem-admin:ci .
+
+      - name: 배포용 설정으로 켜지는지 확인
+        run: |
+          docker network create typem_default
+          IMAGE=typem-admin:ci docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 90 \
+            || { docker logs typem-admin-admin-1; exit 1; }

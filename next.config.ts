@@ -8,6 +8,8 @@ const FRAME_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Docker 이미지에 실행에 필요한 파일만 담는다.
+  output: "standalone",
   headers: async () => [{ source: "/:path*", headers: FRAME_HEADERS }],
   cacheComponents: true,
   partialPrefetching: true,
