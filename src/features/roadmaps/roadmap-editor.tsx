@@ -61,12 +61,14 @@ export function RoadmapEditor({
   });
   useLeaveWarning(dirty, discard);
 
-  function changeItems(items: RoadmapItem[]) {
-    change(replaceItems(stages, stage, items));
+  function changeItems(update: (items: RoadmapItem[]) => RoadmapItem[]) {
+    if (stage) change(replaceItems(stages, stage, update(stage.items)));
   }
 
   function submitItem(next: RoadmapItem) {
-    if (editing !== null) changeItems(putItem(stage.items, editing, next));
+    if (editing !== null) {
+      changeItems((items) => putItem(items, editing, next));
+    }
     setEditing(null);
   }
 
@@ -128,7 +130,9 @@ export function RoadmapEditor({
               saving={saving}
               onAdd={() => setEditing("new")}
               onEdit={setEditing}
-              onRemove={(index) => changeItems(removeItem(stage.items, index))}
+              onRemove={(index) =>
+                changeItems((items) => removeItem(items, index))
+              }
             >
               {dirty && (
                 <p className="mr-auto text-body-s text-body">
@@ -151,7 +155,7 @@ export function RoadmapEditor({
       )}
       {editing !== null && (
         <ItemDialog
-          item={editing === "new" ? undefined : stage.items[editing]}
+          item={editing === "new" ? undefined : stage?.items[editing]}
           onSubmit={submitItem}
           onLeave={discard}
           onClose={() => setEditing(null)}
