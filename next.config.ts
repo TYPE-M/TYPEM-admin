@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-/** 다른 사이트가 이 화면을 몰래 끼워 넣고 누르게 하지 못하게 막는다. */
-const FRAME_HEADERS = [
+/** 모든 응답에 붙이는 보안 헤더 */
+const SECURITY_HEADERS = [
+  // 다른 사이트가 이 화면을 몰래 끼워 넣고 누르게 하지 못하게 막는다.
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
   // 위 설정을 모르는 오래된 브라우저에서 쓴다.
   { key: "X-Frame-Options", value: "DENY" },
@@ -14,7 +15,7 @@ const API_DOCS_PATHS = ["/swagger-ui/:path*", "/v3/api-docs/:path*"];
 const nextConfig: NextConfig = {
   // Docker 이미지에 실행에 필요한 파일만 담는다.
   output: "standalone",
-  headers: async () => [{ source: "/:path*", headers: FRAME_HEADERS }],
+  headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
   // 이 주소는 빌드할 때 정해진다.
   rewrites: async () =>
     API_DOCS_PATHS.map((path) => ({
