@@ -4,12 +4,12 @@ import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
-import { TAB_LIST, tabStyles } from "@/components/ui/tab-styles";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
+import { QuestionKindTabs } from "./question-kind-tabs";
 import { QUESTION_KINDS } from "./question-kinds";
 import { QuestionTable } from "./question-table";
 
@@ -52,19 +52,7 @@ export function QuestionManager({
           </button>
         }
       />
-      <div role="group" aria-label="문항 종류" className={TAB_LIST}>
-        {QUESTION_KINDS.map((item) => (
-          <button
-            key={item.title}
-            type="button"
-            aria-pressed={item === kind}
-            onClick={() => setKind(item)}
-            className={tabStyles(item === kind)}
-          >
-            {item.title}
-          </button>
-        ))}
-      </div>
+      <QuestionKindTabs selected={kind} onSelect={setKind} />
       <div className="rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8">
         {shown.length === 0 ? (
           <p className="text-body-m text-body">문항이 없어요.</p>
