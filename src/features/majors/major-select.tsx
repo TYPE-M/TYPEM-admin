@@ -11,7 +11,8 @@ export function MajorSelect({
   majors,
   value,
   onChange,
-  disabled,
+  disabled = false,
+  allLabel,
   hint,
 }: {
   label: string;
@@ -20,7 +21,9 @@ export function MajorSelect({
   majors: MajorOption[];
   value: string;
   onChange: (majorId: string) => void;
-  disabled: boolean;
+  disabled?: boolean;
+  /** 있으면 전공을 가리지 않는 항목을 맨 위에 이 이름으로 둔다. 고르면 빈 값을 준다. */
+  allLabel?: string;
   hint?: string;
 }) {
   const id = useId();
@@ -36,12 +39,16 @@ export function MajorSelect({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
-          required
+          required={!allLabel}
           className="peer select-list h-14 w-full cursor-pointer rounded-md border border-default bg-subtle pr-14 pl-4 text-input shadow-inset disabled:cursor-default disabled:text-caption"
         >
-          <option value="" disabled hidden>
-            전공을 골라 주세요
-          </option>
+          {allLabel ? (
+            <option value="">{allLabel}</option>
+          ) : (
+            <option value="" disabled hidden>
+              전공을 골라 주세요
+            </option>
+          )}
           {TRACKS.map(({ track, label }) => (
             <optgroup key={track} label={label}>
               {majors
