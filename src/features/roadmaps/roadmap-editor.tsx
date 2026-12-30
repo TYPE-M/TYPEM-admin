@@ -10,6 +10,7 @@ import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { RoadmapItem, RoadmapStage } from "@/lib/api/types";
 import { catchOffline } from "@/lib/request-failure";
 import { ROUTES } from "@/lib/routes";
+import { useDraft } from "@/lib/use-draft";
 import { confirmLeave, useLeaveWarning } from "@/lib/use-leave-warning";
 import { saveRoadmapAction } from "./actions";
 import { ItemDialog } from "./item-dialog";
@@ -18,12 +19,6 @@ import { findRemovedItems } from "./removed-items";
 import { isSameRoadmap } from "./same-roadmap";
 import { StageForm } from "./stage-form";
 import { StageList } from "./stage-list";
-
-type Draft = {
-  /** 고치기 시작할 때 서버에 있던 로드맵 */
-  base: RoadmapStage[];
-  stages: RoadmapStage[];
-};
 
 export function RoadmapEditor({
   description,
@@ -37,8 +32,14 @@ export function RoadmapEditor({
   saved: RoadmapStage[];
 }) {
   const router = useRouter();
-  // 고친 것이 없으면 null. 서버가 로드맵을 통째로 받아서 모든 단계를 함께 들고 있다.
-  const [draft, setDraft] = useState<Draft | null>(null);
+  // 서버가 로드맵을 통째로 받아서 모든 단계를 함께 들고 있다.
+  const {
+    base,
+    value: stages,
+    dirty,
+    change,
+    discard: discardDraft,
+  } = useDraft(saved, isSameRoadmap);
   const [selected, setSelected] = useState(0);
   const [stageOpen, setStageOpen] = useState(false);
   const [editing, setEditing] = useState<number | "new" | null>(null);
@@ -47,24 +48,17 @@ export function RoadmapEditor({
   const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
 
-  const dirty = draft !== null && !isSameRoadmap(draft.stages, draft.base);
-  const { base, stages } = dirty ? draft : { base: saved, stages: saved };
   const stage = stages[selected] ?? stages[0];
   const removed = findRemovedItems(base, stages);
   function discard() {
-    setDraft(null);
+    discardDraft();
     // 열린 창이 방금 버린 항목을 가리키면, 거기서 고친 내용이 말없이 사라진다.
     setEditing(null);
   }
   useLeaveWarning(dirty, discard);
 
   function changeItems(items: RoadmapItem[]) {
-    setDraft({
-      base,
-      stages: stages.map((item) =>
-        item === stage ? { ...item, items } : item,
-      ),
-    });
+    change(stages.map((item) => (item === stage ? { ...item, items } : item)));
   }
 
   function submitItem(next: RoadmapItem) {
