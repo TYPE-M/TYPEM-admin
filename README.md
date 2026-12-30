@@ -33,6 +33,12 @@ client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3
 | `npm run test`      | 테스트         |
 | `npm run format`    | 코드 포맷 정리 |
 
+### 환경 변수
+
+| 이름           | 하는 일                                        |
+| -------------- | ---------------------------------------------- |
+| `API_BASE_URL` | TYPEM-server 주소. 끝에 `/`를 붙이지 않습니다. |
+
 ## 로그인
 
 - DataGSM에 돌아올 주소 `http://localhost:3001/auth/callback`을 등록하고, TYPEM-server의 `DATAGSM_ADMIN_REDIRECT_URI`에도 같은 주소를 넣어야 합니다. 배포한 주소는 `https://배포한-주소/auth/callback`입니다.
