@@ -9,8 +9,11 @@ import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
+import { QuestionCount } from "./question-count";
+import { filterQuestions, withQuestionCount } from "./question-filter";
 import { QuestionKindTabs } from "./question-kind-tabs";
-import { QUESTION_KINDS } from "./question-kinds";
+import { QUESTION_KINDS, type QuestionKind } from "./question-kinds";
+import { QuestionMajorFilter } from "./question-major-filter";
 import { QuestionTable } from "./question-table";
 import { QUESTION_TOASTS } from "./question-toasts";
 
@@ -26,10 +29,17 @@ export function QuestionManager({
   majors: MajorOption[];
 }) {
   const [kind, setKind] = useState(QUESTION_KINDS[0]);
+  const [majorId, setMajorId] = useState("");
   const [editing, setEditing] = useState<AdminQuestion | "new" | null>(null);
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const { toast, showToast, hideToast } = useToast();
-  const shown = questions.filter(kind.matches);
+  const shown = filterQuestions(questions, kind, majorId);
+  function selectKind(next: QuestionKind) {
+    setKind(next);
+    // 새 탭에 없는 전공이 골라져 있으면 목록이 비어 보인다.
+    setMajorId("");
+  }
+
   const showGone = () => showToast(QUESTION_TOASTS.gone);
 
   return (
@@ -48,7 +58,16 @@ export function QuestionManager({
           </button>
         }
       />
-      <QuestionKindTabs selected={kind} onSelect={setKind} />
+      <QuestionKindTabs selected={kind} onSelect={selectKind} />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <QuestionMajorFilter
+          kind={kind}
+          majors={withQuestionCount(majors, questions)}
+          majorId={majorId}
+          onChange={setMajorId}
+        />
+        <QuestionCount questions={shown} />
+      </div>
       <div className="rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8">
         {shown.length === 0 ? (
           <p className="text-body-m text-body">문항이 없어요.</p>
@@ -67,6 +86,7 @@ export function QuestionManager({
         <QuestionDialog
           question={editing === "new" ? undefined : editing}
           majors={majors}
+          defaultMajorId={majorId}
           onSaved={() =>
             showToast(
               editing === "new" ? QUESTION_TOASTS.added : QUESTION_TOASTS.saved,

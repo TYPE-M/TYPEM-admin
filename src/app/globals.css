@@ -253,6 +253,11 @@
       transition: background-color 150ms;
     }
 
+    /* 묶음 밖에 있는 항목은 옆으로 넓힐 여백이 없다. */
+    & > option {
+      margin-inline: 0;
+    }
+
     & optgroup option:first-of-type {
       margin-top: 0.25rem;
     }
