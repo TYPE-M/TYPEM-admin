@@ -6,6 +6,7 @@ import { failureReason } from "@/lib/api/failure-reason";
 import { getRoadmap, updateRoadmap } from "@/lib/api/roadmaps";
 import type { RoadmapStage } from "@/lib/api/types";
 import { readAccessToken } from "@/lib/auth/session";
+import type { Failure } from "@/lib/request-failure";
 import { isAlreadySaved, isSameRoadmap } from "./same-roadmap";
 
 /**
@@ -16,7 +17,7 @@ export async function saveRoadmapAction(
   majorId: string,
   base: RoadmapStage[],
   stages: RoadmapStage[],
-): Promise<"saved" | "conflict" | { failure: string }> {
+): Promise<"saved" | "conflict" | Failure> {
   try {
     const current = await getRoadmap(majorId);
     if (isSameRoadmap(current.stages, base)) {

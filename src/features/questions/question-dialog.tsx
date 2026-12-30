@@ -7,6 +7,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { Toggle } from "@/components/ui/toggle";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion, QuestionChanges } from "@/lib/api/types";
+import { catchOffline } from "@/lib/request-failure";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
 import { createQuestionAction, updateQuestionAction } from "./actions";
 import { commonLabel } from "./common-label";
@@ -56,10 +57,7 @@ export function QuestionDialog({
       const request = question
         ? updateQuestionAction(question.questionId, changes)
         : createQuestionAction({ majorId, text: sentence });
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await request.catch(() => ({
-        failure: "인터넷 연결을 확인해 주세요.",
-      }));
+      const result = await catchOffline(request);
       if (typeof result === "object") {
         setFailure(result.failure);
         return;

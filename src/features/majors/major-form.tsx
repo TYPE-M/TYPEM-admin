@@ -6,9 +6,10 @@ import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { TextArea } from "@/components/ui/text-area";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
+import { catchOffline } from "@/lib/request-failure";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 import { saveMajorAction } from "./actions";
 import { isSameTexts } from "./major-texts";
-import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 export function MajorForm({
   majorId,
@@ -41,10 +42,7 @@ export function MajorForm({
       seniorAdvice: texts.seniorAdvice.trim(),
     };
     startSaving(async () => {
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await saveMajorAction(majorId, base, next).catch(() => ({
-        failure: "인터넷 연결을 확인해 주세요.",
-      }));
+      const result = await catchOffline(saveMajorAction(majorId, base, next));
       if (result === "conflict") {
         setConflicted(true);
         return;

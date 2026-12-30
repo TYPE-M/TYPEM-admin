@@ -3,6 +3,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { Toggle } from "@/components/ui/toggle";
 import type { AdminQuestion } from "@/lib/api/types";
+import { catchOffline } from "@/lib/request-failure";
 import { updateQuestionAction } from "./actions";
 
 export function QuestionRow({
@@ -27,9 +28,9 @@ export function QuestionRow({
   function changeActive(next: boolean) {
     startTransition(async () => {
       setActive(next);
-      const result = await updateQuestionAction(question.questionId, {
-        active: next,
-      }).catch(() => ({ failure: "인터넷 연결을 확인해 주세요." }));
+      const result = await catchOffline(
+        updateQuestionAction(question.questionId, { active: next }),
+      );
       if (result === "gone") onGone();
       else if (typeof result === "object") onFail(result.failure);
     });
