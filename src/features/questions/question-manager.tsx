@@ -86,6 +86,7 @@ export function QuestionManager({
         <QuestionDialog
           question={editing === "new" ? undefined : editing}
           majors={majors}
+          defaultMajorId={majorId}
           onSaved={() =>
             showToast(
               editing === "new" ? QUESTION_TOASTS.added : QUESTION_TOASTS.saved,
