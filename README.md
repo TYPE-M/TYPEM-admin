@@ -52,6 +52,10 @@ client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3
 2. Docker 이미지를 만들어 GHCR에 올립니다.
 3. 학교 서버에서 새 이미지를 켭니다. 정상으로 켜지지 않으면 직전 이미지로 되돌립니다.
 
+- `.md` 파일만 바뀌면 배포하지 않습니다.
+- 다시 배포하려면 Actions 탭의 Deploy에서 Run workflow를 누르고 `develop`을 고릅니다.
+- 학교 서버의 설정은 `docker-compose.prod.yml`에 있습니다.
+
 ## 폴더 구조
 
 ```
