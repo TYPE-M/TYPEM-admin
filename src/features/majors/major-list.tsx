@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
+import { CARD } from "@/components/ui/card";
 import type { AdminMajor } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
 import { TRACKS } from "@/lib/tracks";
@@ -19,7 +20,7 @@ export function MajorList({ majors }: { majors: ListedMajor[] }) {
       {TRACKS.map(({ track, label }) => (
         <section
           key={track}
-          className="flex flex-col gap-5 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8"
+          className={`${CARD} flex flex-col gap-5 p-5 sm:p-8`}
         >
           <h2 className="text-title-m">{label}</h2>
           <ul className="flex flex-col gap-1">
