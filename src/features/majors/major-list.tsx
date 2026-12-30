@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { CARD } from "@/components/ui/card";
+import { listItemStyles } from "@/components/ui/list-item-styles";
 import type { AdminMajor } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
 import { TRACKS } from "@/lib/tracks";
@@ -52,11 +53,7 @@ function MajorItem({
     <Link
       href={ROUTES.major(major.majorId)}
       aria-current={selected ? "page" : undefined}
-      className={`flex items-center justify-between gap-4 rounded-md border px-4 py-3 ${
-        selected
-          ? "border-brand bg-subtle text-label-l"
-          : "border-transparent text-body-m hover:bg-subtle"
-      }`}
+      className={listItemStyles(selected)}
     >
       {major.name}
       <span className="shrink-0 text-caption-m text-body">
