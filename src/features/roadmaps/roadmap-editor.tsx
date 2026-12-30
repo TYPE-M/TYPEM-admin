@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Toast, useToast } from "@/components/ui/toast";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { RoadmapItem, RoadmapStage } from "@/lib/api/types";
+import { catchOffline } from "@/lib/request-failure";
 import { ROUTES } from "@/lib/routes";
 import { confirmLeave, useLeaveWarning } from "@/lib/use-leave-warning";
 import { saveRoadmapAction } from "./actions";
@@ -84,9 +85,8 @@ export function RoadmapEditor({
   function save() {
     setConfirming(false);
     startSaving(async () => {
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await saveRoadmapAction(major.majorId, base, stages).catch(
-        () => ({ failure: "인터넷 연결을 확인해 주세요." }),
+      const result = await catchOffline(
+        saveRoadmapAction(major.majorId, base, stages),
       );
       if (result === "conflict") {
         setConflicted(true);
