@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { buttonStyles } from "@/components/ui/button";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
@@ -8,10 +8,10 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Toast, useToast } from "@/components/ui/toast";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { RoadmapItem, RoadmapStage } from "@/lib/api/types";
-import { catchOffline } from "@/lib/request-failure";
 import { ROUTES } from "@/lib/routes";
 import { useDraft } from "@/lib/use-draft";
 import { confirmLeave, useLeaveWarning } from "@/lib/use-leave-warning";
+import { useSave } from "@/lib/use-save";
 import { saveRoadmapAction } from "./actions";
 import { ItemDialog } from "./item-dialog";
 import { RemoveDialog } from "./remove-dialog";
@@ -44,9 +44,7 @@ export function RoadmapEditor({
   const [stageOpen, setStageOpen] = useState(false);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [conflicted, setConflicted] = useState(false);
   const { toast, showToast, hideToast } = useToast();
-  const [saving, startSaving] = useTransition();
 
   const stage = stages[selected] ?? stages[0];
   const removed = findRemovedItems(base, stages);
@@ -55,6 +53,11 @@ export function RoadmapEditor({
     // 열린 창이 방금 버린 항목을 가리키면, 거기서 고친 내용이 말없이 사라진다.
     setEditing(null);
   }
+  const { save, saving, conflicted, closeConflict } = useSave({
+    savedTitle: `${major.name} 로드맵을 저장했어요`,
+    discard,
+    showToast,
+  });
   useLeaveWarning(dirty, discard);
 
   function changeItems(items: RoadmapItem[]) {
@@ -76,31 +79,9 @@ export function RoadmapEditor({
     router.push(ROUTES.roadmap(majorId));
   }
 
-  function save() {
+  function submit() {
     setConfirming(false);
-    startSaving(async () => {
-      const result = await catchOffline(
-        saveRoadmapAction(major.majorId, base, stages),
-      );
-      if (result === "conflict") {
-        setConflicted(true);
-        return;
-      }
-      if (typeof result === "object") {
-        showToast({
-          tone: "danger",
-          title: "저장하지 못했어요",
-          description: result.failure,
-        });
-        return;
-      }
-      // 새로 가져온 로드맵과 함께 바뀌어야 고치기 전 내용이 잠깐 보이지 않는다.
-      startSaving(discard);
-      showToast({
-        tone: "success",
-        title: `${major.name} 로드맵을 저장했어요`,
-      });
-    });
+    save(() => saveRoadmapAction(major.majorId, base, stages));
   }
 
   return (
@@ -172,7 +153,7 @@ export function RoadmapEditor({
               <button
                 type="button"
                 onClick={() =>
-                  removed.length > 0 ? setConfirming(true) : save()
+                  removed.length > 0 ? setConfirming(true) : submit()
                 }
                 disabled={!dirty || saving}
                 className={buttonStyles("primary", "m")}
@@ -196,7 +177,7 @@ export function RoadmapEditor({
       {confirming && (
         <RemoveDialog
           items={removed}
-          onConfirm={save}
+          onConfirm={submit}
           onClose={() => setConfirming(false)}
         />
       )}
@@ -204,9 +185,9 @@ export function RoadmapEditor({
         <ConflictDialog
           onReload={() => {
             discard();
-            setConflicted(false);
+            closeConflict();
           }}
-          onClose={() => setConflicted(false)}
+          onClose={closeConflict}
         />
       )}
       <Toast toast={toast} onClose={hideToast} />
