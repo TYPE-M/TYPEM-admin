@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { TextArea } from "@/components/ui/text-area";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
-import { catchOffline } from "@/lib/request-failure";
 import { useDraft } from "@/lib/use-draft";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
+import { useSave } from "@/lib/use-save";
 import { saveMajorAction } from "./actions";
 import { isSameTexts } from "./major-texts";
 
@@ -28,35 +27,21 @@ export function MajorForm({
     change,
     discard,
   } = useDraft(saved, isSameTexts);
-  const [conflicted, setConflicted] = useState(false);
   const { toast, showToast, hideToast } = useToast();
-  const [saving, startSaving] = useTransition();
+  const { save, saving, conflicted, closeConflict } = useSave({
+    savedTitle: `${name} 정보를 저장했어요`,
+    discard,
+    showToast,
+  });
 
   useLeaveWarning(dirty, discard);
 
-  function save() {
+  function submit() {
     const next = {
       detail: texts.detail.trim(),
       seniorAdvice: texts.seniorAdvice.trim(),
     };
-    startSaving(async () => {
-      const result = await catchOffline(saveMajorAction(majorId, base, next));
-      if (result === "conflict") {
-        setConflicted(true);
-        return;
-      }
-      if (typeof result === "object") {
-        showToast({
-          tone: "danger",
-          title: "저장하지 못했어요",
-          description: result.failure,
-        });
-        return;
-      }
-      // 새로 가져온 글과 함께 바뀌어야 고치기 전 글이 잠깐 보이지 않는다.
-      startSaving(discard);
-      showToast({ tone: "success", title: `${name} 정보를 저장했어요` });
-    });
+    save(() => saveMajorAction(majorId, base, next));
   }
 
   return (
@@ -64,7 +49,7 @@ export function MajorForm({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          save();
+          submit();
         }}
         className="flex flex-col gap-8 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-10"
       >
@@ -111,9 +96,9 @@ export function MajorForm({
         <ConflictDialog
           onReload={() => {
             discard();
-            setConflicted(false);
+            closeConflict();
           }}
-          onClose={() => setConflicted(false)}
+          onClose={closeConflict}
         />
       )}
       <Toast toast={toast} onClose={hideToast} />
