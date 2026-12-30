@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterQuestions } from "./question-filter";
+import { filterQuestions, withQuestionCount } from "./question-filter";
 import { QUESTION_KINDS } from "./question-kinds";
 
 const questions = [
@@ -27,5 +27,17 @@ describe("filterQuestions", () => {
 
   it("종류와 전공이 맞지 않으면 아무것도 주지 않는다", () => {
     expect(filterQuestions(questions, skill, "ai")).toEqual([]);
+  });
+});
+
+describe("withQuestionCount", () => {
+  it("전공마다 문항 수를 붙이고, 문항이 없으면 0을 붙인다", () => {
+    const majors = [
+      { majorId: "ai", name: "AI", track: "GENERAL" as const },
+      { majorId: "iot", name: "IoT", track: "GENERAL" as const },
+    ];
+    expect(
+      withQuestionCount(majors, questions).map(({ name }) => name),
+    ).toEqual(["AI (2)", "IoT (0)"]);
   });
 });
