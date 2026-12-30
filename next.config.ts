@@ -10,6 +10,11 @@ const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // 다른 사이트로 갈 때 보고 있던 화면의 전체 주소를 알리지 않는다.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // 쓰지 않는 기능은 끼어든 코드도 쓰지 못하게 꺼 둔다.
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
 ];
 
 /** 백엔드는 밖에서 접속할 주소가 없어서, API 문서(Swagger)만 이 주소로 보여 준다. */
