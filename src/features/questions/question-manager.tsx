@@ -12,6 +12,7 @@ import { QuestionDialog } from "./question-dialog";
 import { QuestionKindTabs } from "./question-kind-tabs";
 import { QUESTION_KINDS } from "./question-kinds";
 import { QuestionTable } from "./question-table";
+import { QUESTION_TOASTS } from "./question-toasts";
 
 export function QuestionManager({
   title,
@@ -29,12 +30,7 @@ export function QuestionManager({
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const shown = questions.filter(kind.matches);
-  const showGone = () =>
-    showToast({
-      tone: "danger",
-      title: "이미 삭제된 문항이에요",
-      description: "목록을 새로 불러왔어요.",
-    });
+  const showGone = () => showToast(QUESTION_TOASTS.gone);
 
   return (
     <div className="flex flex-col gap-8">
@@ -63,13 +59,7 @@ export function QuestionManager({
             onEdit={setEditing}
             onDelete={setDeleting}
             onGone={showGone}
-            onFail={(description) =>
-              showToast({
-                tone: "danger",
-                title: "바꾸지 못했어요",
-                description,
-              })
-            }
+            onFail={(reason) => showToast(QUESTION_TOASTS.failed(reason))}
           />
         )}
       </div>
@@ -78,11 +68,9 @@ export function QuestionManager({
           question={editing === "new" ? undefined : editing}
           majors={majors}
           onSaved={() =>
-            showToast({
-              tone: "success",
-              title:
-                editing === "new" ? "문항을 추가했어요" : "문항을 저장했어요",
-            })
+            showToast(
+              editing === "new" ? QUESTION_TOASTS.added : QUESTION_TOASTS.saved,
+            )
           }
           onGone={showGone}
           onClose={() => setEditing(null)}
@@ -91,9 +79,7 @@ export function QuestionManager({
       {deleting && (
         <DeleteQuestionDialog
           question={deleting}
-          onDeleted={() =>
-            showToast({ tone: "success", title: "문항을 삭제했어요" })
-          }
+          onDeleted={() => showToast(QUESTION_TOASTS.deleted)}
           onGone={showGone}
           onClose={() => setDeleting(null)}
         />
