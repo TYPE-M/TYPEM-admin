@@ -9,7 +9,7 @@ import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
-import { filterQuestions } from "./question-filter";
+import { filterQuestions, withQuestionCount } from "./question-filter";
 import { QuestionKindTabs } from "./question-kind-tabs";
 import { QUESTION_KINDS, type QuestionKind } from "./question-kinds";
 import { QuestionMajorFilter } from "./question-major-filter";
@@ -60,7 +60,7 @@ export function QuestionManager({
       <QuestionKindTabs selected={kind} onSelect={selectKind} />
       <QuestionMajorFilter
         kind={kind}
-        majors={majors}
+        majors={withQuestionCount(majors, questions)}
         majorId={majorId}
         onChange={setMajorId}
       />
