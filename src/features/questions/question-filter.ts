@@ -1,3 +1,4 @@
+import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import type { QuestionKind } from "./question-kinds";
 
@@ -13,4 +14,17 @@ export function filterQuestions<T extends FilteredQuestion>(
     (question) =>
       kind.matches(question) && (!majorId || question.majorId === majorId),
   );
+}
+
+/** 전공 이름 옆에 그 전공의 문항 수를 붙인다. */
+export function withQuestionCount(
+  majors: MajorOption[],
+  questions: FilteredQuestion[],
+): MajorOption[] {
+  return majors.map((major) => {
+    const count = questions.filter(
+      ({ majorId }) => majorId === major.majorId,
+    ).length;
+    return { ...major, name: `${major.name} (${count})` };
+  });
 }
