@@ -7,6 +7,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
 import { catchOffline } from "@/lib/request-failure";
+import { useDraft } from "@/lib/use-draft";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
 import { saveMajorAction } from "./actions";
 import { isSameTexts } from "./major-texts";
@@ -20,20 +21,17 @@ export function MajorForm({
   name: string;
   saved: MajorTexts;
 }) {
-  // 고친 것이 없으면 null. base는 고치기 시작할 때 서버에 있던 글이다.
-  const [draft, setDraft] = useState<{
-    base: MajorTexts;
-    texts: MajorTexts;
-  } | null>(null);
+  const {
+    base,
+    value: texts,
+    dirty,
+    change,
+    discard,
+  } = useDraft(saved, isSameTexts);
   const [conflicted, setConflicted] = useState(false);
   const { toast, showToast, hideToast } = useToast();
   const [saving, startSaving] = useTransition();
 
-  const dirty = draft !== null && !isSameTexts(draft.texts, draft.base);
-  const { base, texts } = dirty ? draft : { base: saved, texts: saved };
-  const change = (changed: Partial<MajorTexts>) =>
-    setDraft({ base, texts: { ...texts, ...changed } });
-  const discard = () => setDraft(null);
   useLeaveWarning(dirty, discard);
 
   function save() {
@@ -77,7 +75,7 @@ export function MajorForm({
         <TextArea
           label="전공 설명"
           value={texts.detail}
-          onChange={(detail) => change({ detail })}
+          onChange={(detail) => change({ ...texts, detail })}
           disabled={saving}
           className="min-h-35"
           required
@@ -86,7 +84,7 @@ export function MajorForm({
         <TextArea
           label="선배 조언"
           value={texts.seniorAdvice}
-          onChange={(seniorAdvice) => change({ seniorAdvice })}
+          onChange={(seniorAdvice) => change({ ...texts, seniorAdvice })}
           disabled={saving}
           maxLength={21845}
           className="min-h-35"
