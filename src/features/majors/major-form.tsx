@@ -1,7 +1,7 @@
 "use client";
 
-import { buttonStyles } from "@/components/ui/button";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
+import { SaveButtons } from "@/components/ui/save-buttons";
 import { TextArea } from "@/components/ui/text-area";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
@@ -75,21 +75,12 @@ export function MajorForm({
           className="min-h-35"
         />
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={discard}
-            disabled={!dirty || saving}
-            className={buttonStyles("secondary", "m")}
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            disabled={!dirty || !texts.detail.trim() || saving}
-            className={buttonStyles("primary", "m")}
-          >
-            {saving ? "저장 중" : "저장"}
-          </button>
+          <SaveButtons
+            dirty={dirty}
+            saving={saving}
+            complete={texts.detail.trim() !== ""}
+            onDiscard={discard}
+          />
         </div>
       </form>
       {conflicted && (
