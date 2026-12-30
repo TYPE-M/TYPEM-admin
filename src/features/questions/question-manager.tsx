@@ -13,23 +13,8 @@ import type { AdminQuestion } from "@/lib/api/types";
 import { updateQuestionAction } from "./actions";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
+import { QUESTION_KINDS } from "./question-kinds";
 import { getTargetName } from "./question-target";
-
-const FILTERS: {
-  title: string;
-  matches: (question: AdminQuestion) => boolean;
-}[] = [
-  { title: "전체", matches: () => true },
-  { title: "공통", matches: ({ majorId }) => majorId === null },
-  {
-    title: "일반 전공",
-    matches: ({ majorId, track }) => majorId !== null && track === "GENERAL",
-  },
-  {
-    title: "기능반",
-    matches: ({ majorId, track }) => majorId !== null && track === "SKILL",
-  },
-];
 
 export function QuestionManager({
   title,
@@ -42,11 +27,11 @@ export function QuestionManager({
   questions: AdminQuestion[];
   majors: MajorOption[];
 }) {
-  const [filter, setFilter] = useState(FILTERS[0]);
+  const [kind, setKind] = useState(QUESTION_KINDS[0]);
   const [editing, setEditing] = useState<AdminQuestion | "new" | null>(null);
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const { toast, showToast, hideToast } = useToast();
-  const shown = questions.filter(filter.matches);
+  const shown = questions.filter(kind.matches);
   const showGone = () =>
     showToast({
       tone: "danger",
@@ -71,13 +56,13 @@ export function QuestionManager({
         }
       />
       <div role="group" aria-label="문항 종류" className={TAB_LIST}>
-        {FILTERS.map((item) => (
+        {QUESTION_KINDS.map((item) => (
           <button
             key={item.title}
             type="button"
-            aria-pressed={item === filter}
-            onClick={() => setFilter(item)}
-            className={tabStyles(item === filter)}
+            aria-pressed={item === kind}
+            onClick={() => setKind(item)}
+            className={tabStyles(item === kind)}
           >
             {item.title}
           </button>
