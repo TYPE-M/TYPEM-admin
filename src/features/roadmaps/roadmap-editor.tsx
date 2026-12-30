@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { buttonStyles } from "@/components/ui/button";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { PageHeader } from "@/components/ui/page-header";
+import { SaveButtons } from "@/components/ui/save-buttons";
 import { Toast, useToast } from "@/components/ui/toast";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { RoadmapItem, RoadmapStage } from "@/lib/api/types";
@@ -142,24 +142,14 @@ export function RoadmapEditor({
                   저장하지 않은 내용이 있어요.
                 </p>
               )}
-              <button
-                type="button"
-                onClick={discard}
-                disabled={!dirty || saving}
-                className={buttonStyles("secondary", "m")}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() =>
+              <SaveButtons
+                dirty={dirty}
+                saving={saving}
+                onDiscard={discard}
+                onSave={() =>
                   removed.length > 0 ? setConfirming(true) : submit()
                 }
-                disabled={!dirty || saving}
-                className={buttonStyles("primary", "m")}
-              >
-                {saving ? "저장 중" : "저장"}
-              </button>
+              />
             </StageForm>
           </div>
         </div>
