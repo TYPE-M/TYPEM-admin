@@ -6,6 +6,7 @@ import { failureReason } from "@/lib/api/failure-reason";
 import { getMajors, updateMajor } from "@/lib/api/majors";
 import type { MajorTexts } from "@/lib/api/types";
 import { readAccessToken } from "@/lib/auth/session";
+import type { Failure } from "@/lib/request-failure";
 import { isSameTexts, readTexts } from "./major-texts";
 
 /**
@@ -16,7 +17,7 @@ export async function saveMajorAction(
   majorId: string,
   base: MajorTexts,
   next: MajorTexts,
-): Promise<"saved" | "conflict" | { failure: string }> {
+): Promise<"saved" | "conflict" | Failure> {
   const accessToken = (await readAccessToken()) ?? "";
   try {
     // 이 화면에서 고치지 않는 값은 지금 서버에 있는 그대로 돌려보낸다.
