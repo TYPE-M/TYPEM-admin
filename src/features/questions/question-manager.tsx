@@ -9,6 +9,7 @@ import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
+import { QuestionCount } from "./question-count";
 import { filterQuestions, withQuestionCount } from "./question-filter";
 import { QuestionKindTabs } from "./question-kind-tabs";
 import { QUESTION_KINDS, type QuestionKind } from "./question-kinds";
@@ -58,12 +59,15 @@ export function QuestionManager({
         }
       />
       <QuestionKindTabs selected={kind} onSelect={selectKind} />
-      <QuestionMajorFilter
-        kind={kind}
-        majors={withQuestionCount(majors, questions)}
-        majorId={majorId}
-        onChange={setMajorId}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <QuestionMajorFilter
+          kind={kind}
+          majors={withQuestionCount(majors, questions)}
+          majorId={majorId}
+          onChange={setMajorId}
+        />
+        <QuestionCount questions={shown} />
+      </div>
       <div className="rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8">
         {shown.length === 0 ? (
           <p className="text-body-m text-body">문항이 없어요.</p>
