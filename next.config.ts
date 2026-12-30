@@ -8,6 +8,8 @@ const SECURITY_HEADERS = [
   { key: "X-Frame-Options", value: "DENY" },
   // 브라우저가 파일 형식을 짐작해서 글이나 이미지를 코드로 실행하지 않게 한다.
   { key: "X-Content-Type-Options", value: "nosniff" },
+  // 다른 사이트로 갈 때 보고 있던 화면의 전체 주소를 알리지 않는다.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
 ];
 
 /** 백엔드는 밖에서 접속할 주소가 없어서, API 문서(Swagger)만 이 주소로 보여 준다. */
