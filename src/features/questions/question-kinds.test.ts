@@ -23,3 +23,12 @@ it.each([
 it("처음에는 모든 문항을 보여준다", () => {
   expect(QUESTION_KINDS[0].title).toBe("전체");
 });
+
+it("종류마다 알려준 타입이 실제로 나오는 전공 문항의 타입과 같다", () => {
+  for (const { matches, tracks } of QUESTION_KINDS) {
+    const found = questions
+      .filter((question) => question.majorId !== null && matches(question))
+      .map(({ track }) => track);
+    expect(found).toEqual(tracks);
+  }
+});
