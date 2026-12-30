@@ -1,3 +1,4 @@
+import { CARD } from "@/components/ui/card";
 import type { RoadmapStage } from "@/lib/api/types";
 
 export function StageList({
@@ -12,7 +13,7 @@ export function StageList({
   return (
     <section
       aria-labelledby="stages-title"
-      className="flex flex-col gap-5 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8"
+      className={`${CARD} flex flex-col gap-5 p-5 sm:p-8`}
     >
       <h2 id="stages-title" className="text-title-m">
         단계
