@@ -13,7 +13,7 @@ import { readAccessToken } from "@/lib/auth/session";
 import type { Failure } from "@/lib/request-failure";
 
 /** gone은 다른 곳에서 이미 삭제된 문항이라는 뜻이다. */
-export type QuestionResult = "saved" | "gone" | Failure;
+type QuestionResult = "saved" | "gone" | Failure;
 
 /** 관리자인지는 TYPEM-server가 확인한다. */
 export async function createQuestionAction(question: {

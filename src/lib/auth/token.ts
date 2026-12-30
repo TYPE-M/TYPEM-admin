@@ -15,8 +15,8 @@ export function needsRefresh(
 /** 서명은 확인하지 않는다. 토큰이 올바른지는 TYPEM-server가 판단한다. */
 function readExpiry(jwt: string): number | null {
   try {
-    const payload = Buffer.from(jwt.split(".")[1], "base64url").toString();
-    const { exp } = JSON.parse(payload);
+    const [, payload = ""] = jwt.split(".");
+    const { exp } = JSON.parse(Buffer.from(payload, "base64url").toString());
     return typeof exp === "number" ? exp * 1000 : null;
   } catch {
     return null;
