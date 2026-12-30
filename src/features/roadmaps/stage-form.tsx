@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { CARD } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import type { RoadmapStage } from "@/lib/api/types";
 
@@ -29,7 +30,7 @@ export function StageForm({
   return (
     <section
       aria-labelledby="stage-title"
-      className="flex flex-1 flex-col gap-6 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-10"
+      className={`${CARD} flex flex-1 flex-col gap-6 p-5 sm:p-10`}
     >
       <h2 id="stage-title" className="text-heading-3 sm:text-heading-2">
         {number}단계 {title}

@@ -1,5 +1,6 @@
 "use client";
 
+import { CARD } from "@/components/ui/card";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { SaveButtons } from "@/components/ui/save-buttons";
 import { TextArea } from "@/components/ui/text-area";
@@ -51,7 +52,7 @@ export function MajorForm({
           event.preventDefault();
           submit();
         }}
-        className="flex flex-col gap-8 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-10"
+        className={`${CARD} flex flex-col gap-8 p-5 sm:p-10`}
       >
         <div>
           <h2 className="text-heading-3 sm:text-heading-2">전공 정보 수정</h2>

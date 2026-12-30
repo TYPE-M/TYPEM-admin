@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { CARD } from "@/components/ui/card";
 import { loadMajors } from "@/features/majors/load-majors";
 import { MajorForm } from "@/features/majors/major-form";
 import { readTexts } from "@/features/majors/major-texts";
@@ -31,7 +32,7 @@ async function MajorEditor({ params }: Pick<Props, "params">) {
   const major = majors.find((item) => item.majorId === majorId);
   if (!major) {
     return (
-      <p className="rounded-lg border border-default bg-surface p-10 text-body-m text-body shadow-card">
+      <p className={`${CARD} p-10 text-body-m text-body`}>
         없는 전공이에요. 목록에서 다시 골라 주세요.
       </p>
     );

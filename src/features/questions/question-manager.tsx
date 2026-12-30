@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
+import { CARD } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
 import { Toast, useToast } from "@/components/ui/toast";
@@ -68,7 +69,7 @@ export function QuestionManager({
         />
         <QuestionCount questions={shown} />
       </div>
-      <div className="rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8">
+      <div className={`${CARD} p-5 sm:p-8`}>
         {shown.length === 0 ? (
           <p className="text-body-m text-body">문항이 없어요.</p>
         ) : (
