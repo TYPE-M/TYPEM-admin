@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import type { AdminQuestion } from "@/lib/api/types";
+import { catchOffline } from "@/lib/request-failure";
 import { deleteQuestionAction } from "./actions";
 
 export function DeleteQuestionDialog({
@@ -23,9 +24,8 @@ export function DeleteQuestionDialog({
 
   function remove() {
     startDeleting(async () => {
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await deleteQuestionAction(question.questionId).catch(
-        () => ({ failure: "인터넷 연결을 확인해 주세요." }),
+      const result = await catchOffline(
+        deleteQuestionAction(question.questionId),
       );
       if (typeof result === "object") {
         setFailure(result.failure);
