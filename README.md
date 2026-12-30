@@ -56,6 +56,10 @@ client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3
 - 다시 배포하려면 Actions 탭의 Deploy에서 Run workflow를 누르고 `develop`을 고릅니다.
 - 학교 서버의 설정은 `docker-compose.prod.yml`에 있습니다.
 
+### API 문서
+
+TYPEM-server는 밖에서 접속할 주소가 없어서 [Swagger](https://typem-admin.https.gsmsv.site/swagger-ui/index.html)를 관리자 웹 주소로 보여 줍니다. 문서만 볼 수 있고 요청은 보낼 수 없습니다.
+
 ## 폴더 구조
 
 ```
