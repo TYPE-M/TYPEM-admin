@@ -11,7 +11,7 @@ import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
 import { filterQuestions } from "./question-filter";
 import { QuestionKindTabs } from "./question-kind-tabs";
-import { QUESTION_KINDS } from "./question-kinds";
+import { QUESTION_KINDS, type QuestionKind } from "./question-kinds";
 import { QuestionMajorFilter } from "./question-major-filter";
 import { QuestionTable } from "./question-table";
 import { QUESTION_TOASTS } from "./question-toasts";
@@ -33,6 +33,12 @@ export function QuestionManager({
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const { toast, showToast, hideToast } = useToast();
   const shown = filterQuestions(questions, kind, majorId);
+  function selectKind(next: QuestionKind) {
+    setKind(next);
+    // 새 탭에 없는 전공이 골라져 있으면 목록이 비어 보인다.
+    setMajorId("");
+  }
+
   const showGone = () => showToast(QUESTION_TOASTS.gone);
 
   return (
@@ -51,7 +57,7 @@ export function QuestionManager({
           </button>
         }
       />
-      <QuestionKindTabs selected={kind} onSelect={setKind} />
+      <QuestionKindTabs selected={kind} onSelect={selectKind} />
       <QuestionMajorFilter
         kind={kind}
         majors={majors}
