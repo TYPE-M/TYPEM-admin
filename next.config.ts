@@ -24,6 +24,8 @@ const API_DOCS_PATHS = ["/swagger-ui/:path*", "/v3/api-docs/:path*"];
 const nextConfig: NextConfig = {
   // Docker 이미지에 실행에 필요한 파일만 담는다.
   output: "standalone",
+  // 어떤 프레임워크를 쓰는지 알리지 않는다.
+  poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
   // 이 주소는 빌드할 때 정해진다.
   rewrites: async () =>
