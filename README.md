@@ -1,6 +1,6 @@
 # TYPE:M admin
 
-TYPE:M의 관리자 웹입니다.
+TYPE:M의 관리자 웹입니다. <https://typem-admin.https.gsmsv.site>에서 쓸 수 있습니다.
 
 ## 기술 스택
 
