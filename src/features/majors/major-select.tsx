@@ -27,6 +27,11 @@ export function MajorSelect({
   hint?: string;
 }) {
   const id = useId();
+  const groups = TRACKS.map(({ track, label }) => ({
+    track,
+    label,
+    options: majors.filter((major) => major.track === track),
+  })).filter(({ options }) => options.length > 0);
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className={hideLabel ? "sr-only" : "text-label-s"}>
@@ -49,15 +54,13 @@ export function MajorSelect({
               전공을 골라 주세요
             </option>
           )}
-          {TRACKS.map(({ track, label }) => (
+          {groups.map(({ track, label, options }) => (
             <optgroup key={track} label={label}>
-              {majors
-                .filter((major) => major.track === track)
-                .map((major) => (
-                  <option key={major.majorId} value={major.majorId}>
-                    {major.name}
-                  </option>
-                ))}
+              {options.map((major) => (
+                <option key={major.majorId} value={major.majorId}>
+                  {major.name}
+                </option>
+              ))}
             </optgroup>
           ))}
         </select>
