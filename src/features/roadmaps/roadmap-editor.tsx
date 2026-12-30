@@ -18,6 +18,7 @@ import { RemoveDialog } from "./remove-dialog";
 import { findRemovedItems } from "./removed-items";
 import { isSameRoadmap } from "./same-roadmap";
 import { StageForm } from "./stage-form";
+import { putItem, removeItem, replaceItems } from "./stage-items";
 import { StageList } from "./stage-list";
 
 export function RoadmapEditor({
@@ -61,15 +62,11 @@ export function RoadmapEditor({
   useLeaveWarning(dirty, discard);
 
   function changeItems(items: RoadmapItem[]) {
-    change(stages.map((item) => (item === stage ? { ...item, items } : item)));
+    change(replaceItems(stages, stage, items));
   }
 
   function submitItem(next: RoadmapItem) {
-    changeItems(
-      editing === "new"
-        ? [...stage.items, next]
-        : stage.items.map((item, index) => (index === editing ? next : item)),
-    );
+    if (editing !== null) changeItems(putItem(stage.items, editing, next));
     setEditing(null);
   }
 
@@ -131,11 +128,7 @@ export function RoadmapEditor({
               saving={saving}
               onAdd={() => setEditing("new")}
               onEdit={setEditing}
-              onRemove={(removedIndex) =>
-                changeItems(
-                  stage.items.filter((_, index) => index !== removedIndex),
-                )
-              }
+              onRemove={(index) => changeItems(removeItem(stage.items, index))}
             >
               {dirty && (
                 <p className="mr-auto text-body-s text-body">
