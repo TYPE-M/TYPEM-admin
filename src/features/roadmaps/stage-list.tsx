@@ -1,3 +1,5 @@
+import { CARD } from "@/components/ui/card";
+import { listItemStyles } from "@/components/ui/list-item-styles";
 import type { RoadmapStage } from "@/lib/api/types";
 
 export function StageList({
@@ -12,7 +14,7 @@ export function StageList({
   return (
     <section
       aria-labelledby="stages-title"
-      className="flex flex-col gap-5 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-8"
+      className={`${CARD} flex flex-col gap-5 p-5 sm:p-8`}
     >
       <h2 id="stages-title" className="text-title-m">
         단계
@@ -24,11 +26,7 @@ export function StageList({
               type="button"
               aria-pressed={stage === selected}
               onClick={() => onSelect(index)}
-              className={`flex w-full items-center justify-between gap-4 rounded-md border px-4 py-3 text-left ${
-                stage === selected
-                  ? "border-brand bg-subtle text-label-l"
-                  : "border-transparent text-body-m hover:bg-subtle"
-              }`}
+              className={`w-full text-left ${listItemStyles(stage === selected)}`}
             >
               {index + 1}단계 {stage.title}
               <span className="shrink-0 text-caption-m text-body">

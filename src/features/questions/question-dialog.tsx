@@ -7,6 +7,7 @@ import { TextArea } from "@/components/ui/text-area";
 import { Toggle } from "@/components/ui/toggle";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion, QuestionChanges } from "@/lib/api/types";
+import { catchOffline } from "@/lib/request-failure";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
 import { createQuestionAction, updateQuestionAction } from "./actions";
 import { commonLabel } from "./common-label";
@@ -17,19 +18,22 @@ const MAX_LENGTH = 255;
 export function QuestionDialog({
   question,
   majors,
+  defaultMajorId = "",
   onSaved,
   onGone,
   onClose,
 }: {
   question?: AdminQuestion;
   majors: MajorOption[];
+  /** 새 문항을 추가할 때 미리 골라 둘 전공 */
+  defaultMajorId?: string;
   onSaved: () => void;
   /** 다른 곳에서 이미 삭제된 문항일 때 */
   onGone: () => void;
   onClose: () => void;
 }) {
   const [text, setText] = useState(question?.text ?? "");
-  const [majorId, setMajorId] = useState(question?.majorId ?? "");
+  const [majorId, setMajorId] = useState(question?.majorId ?? defaultMajorId);
   const [active, setActive] = useState(question?.active ?? true);
   const [failure, setFailure] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
@@ -43,7 +47,9 @@ export function QuestionDialog({
   if (question && active !== question.active) changes.active = active;
   const complete = sentence && (isCommon || majorId);
   const changed = Object.keys(changes).length > 0;
-  const dirty = question ? changed : Boolean(sentence || majorId);
+  const dirty = question
+    ? changed
+    : sentence !== "" || majorId !== defaultMajorId;
   useLeaveWarning(dirty && !saving, onClose);
 
   function save() {
@@ -51,10 +57,7 @@ export function QuestionDialog({
       const request = question
         ? updateQuestionAction(question.questionId, changes)
         : createQuestionAction({ majorId, text: sentence });
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await request.catch(() => ({
-        failure: "인터넷 연결을 확인해 주세요.",
-      }));
+      const result = await catchOffline(request);
       if (typeof result === "object") {
         setFailure(result.failure);
         return;

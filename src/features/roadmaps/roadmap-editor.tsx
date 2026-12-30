@@ -1,28 +1,25 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { buttonStyles } from "@/components/ui/button";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
 import { PageHeader } from "@/components/ui/page-header";
+import { SaveButtons } from "@/components/ui/save-buttons";
 import { Toast, useToast } from "@/components/ui/toast";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
 import type { RoadmapItem, RoadmapStage } from "@/lib/api/types";
 import { ROUTES } from "@/lib/routes";
+import { useDraft } from "@/lib/use-draft";
 import { confirmLeave, useLeaveWarning } from "@/lib/use-leave-warning";
+import { useSave } from "@/lib/use-save";
 import { saveRoadmapAction } from "./actions";
 import { ItemDialog } from "./item-dialog";
 import { RemoveDialog } from "./remove-dialog";
 import { findRemovedItems } from "./removed-items";
 import { isSameRoadmap } from "./same-roadmap";
 import { StageForm } from "./stage-form";
+import { putItem, removeItem, replaceItems } from "./stage-items";
 import { StageList } from "./stage-list";
-
-type Draft = {
-  /** 고치기 시작할 때 서버에 있던 로드맵 */
-  base: RoadmapStage[];
-  stages: RoadmapStage[];
-};
 
 export function RoadmapEditor({
   description,
@@ -36,42 +33,42 @@ export function RoadmapEditor({
   saved: RoadmapStage[];
 }) {
   const router = useRouter();
-  // 고친 것이 없으면 null. 서버가 로드맵을 통째로 받아서 모든 단계를 함께 들고 있다.
-  const [draft, setDraft] = useState<Draft | null>(null);
+  // 서버가 로드맵을 통째로 받아서 모든 단계를 함께 들고 있다.
+  const {
+    base,
+    value: stages,
+    dirty,
+    change,
+    discard: discardDraft,
+  } = useDraft(saved, isSameRoadmap);
   const [selected, setSelected] = useState(0);
   const [stageOpen, setStageOpen] = useState(false);
   const [editing, setEditing] = useState<number | "new" | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [conflicted, setConflicted] = useState(false);
   const { toast, showToast, hideToast } = useToast();
-  const [saving, startSaving] = useTransition();
 
-  const dirty = draft !== null && !isSameRoadmap(draft.stages, draft.base);
-  const { base, stages } = dirty ? draft : { base: saved, stages: saved };
   const stage = stages[selected] ?? stages[0];
   const removed = findRemovedItems(base, stages);
   function discard() {
-    setDraft(null);
+    discardDraft();
     // 열린 창이 방금 버린 항목을 가리키면, 거기서 고친 내용이 말없이 사라진다.
     setEditing(null);
   }
+  const { save, saving, conflicted, closeConflict } = useSave({
+    savedTitle: `${major.name} 로드맵을 저장했어요`,
+    discard,
+    showToast,
+  });
   useLeaveWarning(dirty, discard);
 
-  function changeItems(items: RoadmapItem[]) {
-    setDraft({
-      base,
-      stages: stages.map((item) =>
-        item === stage ? { ...item, items } : item,
-      ),
-    });
+  function changeItems(update: (items: RoadmapItem[]) => RoadmapItem[]) {
+    if (stage) change(replaceItems(stages, stage, update(stage.items)));
   }
 
   function submitItem(next: RoadmapItem) {
-    changeItems(
-      editing === "new"
-        ? [...stage.items, next]
-        : stage.items.map((item, index) => (index === editing ? next : item)),
-    );
+    if (editing !== null) {
+      changeItems((items) => putItem(items, editing, next));
+    }
     setEditing(null);
   }
 
@@ -81,32 +78,9 @@ export function RoadmapEditor({
     router.push(ROUTES.roadmap(majorId));
   }
 
-  function save() {
+  function submit() {
     setConfirming(false);
-    startSaving(async () => {
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await saveRoadmapAction(major.majorId, base, stages).catch(
-        () => ({ failure: "인터넷 연결을 확인해 주세요." }),
-      );
-      if (result === "conflict") {
-        setConflicted(true);
-        return;
-      }
-      if (typeof result === "object") {
-        showToast({
-          tone: "danger",
-          title: "저장하지 못했어요",
-          description: result.failure,
-        });
-        return;
-      }
-      // 새로 가져온 로드맵과 함께 바뀌어야 고치기 전 내용이 잠깐 보이지 않는다.
-      startSaving(discard);
-      showToast({
-        tone: "success",
-        title: `${major.name} 로드맵을 저장했어요`,
-      });
-    });
+    save(() => saveRoadmapAction(major.majorId, base, stages));
   }
 
   return (
@@ -156,10 +130,8 @@ export function RoadmapEditor({
               saving={saving}
               onAdd={() => setEditing("new")}
               onEdit={setEditing}
-              onRemove={(removedIndex) =>
-                changeItems(
-                  stage.items.filter((_, index) => index !== removedIndex),
-                )
+              onRemove={(index) =>
+                changeItems((items) => removeItem(items, index))
               }
             >
               {dirty && (
@@ -167,24 +139,14 @@ export function RoadmapEditor({
                   저장하지 않은 내용이 있어요.
                 </p>
               )}
-              <button
-                type="button"
-                onClick={discard}
-                disabled={!dirty || saving}
-                className={buttonStyles("secondary", "m")}
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  removed.length > 0 ? setConfirming(true) : save()
+              <SaveButtons
+                dirty={dirty}
+                saving={saving}
+                onDiscard={discard}
+                onSave={() =>
+                  removed.length > 0 ? setConfirming(true) : submit()
                 }
-                disabled={!dirty || saving}
-                className={buttonStyles("primary", "m")}
-              >
-                {saving ? "저장 중" : "저장"}
-              </button>
+              />
             </StageForm>
           </div>
         </div>
@@ -193,7 +155,7 @@ export function RoadmapEditor({
       )}
       {editing !== null && (
         <ItemDialog
-          item={editing === "new" ? undefined : stage.items[editing]}
+          item={editing === "new" ? undefined : stage?.items[editing]}
           onSubmit={submitItem}
           onLeave={discard}
           onClose={() => setEditing(null)}
@@ -202,7 +164,7 @@ export function RoadmapEditor({
       {confirming && (
         <RemoveDialog
           items={removed}
-          onConfirm={save}
+          onConfirm={submit}
           onClose={() => setConfirming(false)}
         />
       )}
@@ -210,9 +172,9 @@ export function RoadmapEditor({
         <ConflictDialog
           onReload={() => {
             discard();
-            setConflicted(false);
+            closeConflict();
           }}
-          onClose={() => setConflicted(false)}
+          onClose={closeConflict}
         />
       )}
       <Toast toast={toast} onClose={hideToast} />

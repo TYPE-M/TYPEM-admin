@@ -1,14 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { buttonStyles } from "@/components/ui/button";
+import { CARD } from "@/components/ui/card";
 import { ConflictDialog } from "@/components/ui/conflict-dialog";
+import { SaveButtons } from "@/components/ui/save-buttons";
 import { TextArea } from "@/components/ui/text-area";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorTexts } from "@/lib/api/types";
+import { useDraft } from "@/lib/use-draft";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
+import { useSave } from "@/lib/use-save";
 import { saveMajorAction } from "./actions";
 import { isSameTexts } from "./major-texts";
-import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 export function MajorForm({
   majorId,
@@ -19,48 +21,28 @@ export function MajorForm({
   name: string;
   saved: MajorTexts;
 }) {
-  // 고친 것이 없으면 null. base는 고치기 시작할 때 서버에 있던 글이다.
-  const [draft, setDraft] = useState<{
-    base: MajorTexts;
-    texts: MajorTexts;
-  } | null>(null);
-  const [conflicted, setConflicted] = useState(false);
+  const {
+    base,
+    value: texts,
+    dirty,
+    change,
+    discard,
+  } = useDraft(saved, isSameTexts);
   const { toast, showToast, hideToast } = useToast();
-  const [saving, startSaving] = useTransition();
+  const { save, saving, conflicted, closeConflict } = useSave({
+    savedTitle: `${name} 정보를 저장했어요`,
+    discard,
+    showToast,
+  });
 
-  const dirty = draft !== null && !isSameTexts(draft.texts, draft.base);
-  const { base, texts } = dirty ? draft : { base: saved, texts: saved };
-  const change = (changed: Partial<MajorTexts>) =>
-    setDraft({ base, texts: { ...texts, ...changed } });
-  const discard = () => setDraft(null);
   useLeaveWarning(dirty, discard);
 
-  function save() {
+  function submit() {
     const next = {
       detail: texts.detail.trim(),
       seniorAdvice: texts.seniorAdvice.trim(),
     };
-    startSaving(async () => {
-      // 네트워크가 끊기면 액션이 값을 주지 못하고 던진다.
-      const result = await saveMajorAction(majorId, base, next).catch(() => ({
-        failure: "인터넷 연결을 확인해 주세요.",
-      }));
-      if (result === "conflict") {
-        setConflicted(true);
-        return;
-      }
-      if (typeof result === "object") {
-        showToast({
-          tone: "danger",
-          title: "저장하지 못했어요",
-          description: result.failure,
-        });
-        return;
-      }
-      // 새로 가져온 글과 함께 바뀌어야 고치기 전 글이 잠깐 보이지 않는다.
-      startSaving(discard);
-      showToast({ tone: "success", title: `${name} 정보를 저장했어요` });
-    });
+    save(() => saveMajorAction(majorId, base, next));
   }
 
   return (
@@ -68,9 +50,9 @@ export function MajorForm({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          save();
+          submit();
         }}
-        className="flex flex-col gap-8 rounded-lg border border-default bg-surface p-5 shadow-card sm:p-10"
+        className={`${CARD} flex flex-col gap-8 p-5 sm:p-10`}
       >
         <div>
           <h2 className="text-heading-3 sm:text-heading-2">전공 정보 수정</h2>
@@ -79,7 +61,7 @@ export function MajorForm({
         <TextArea
           label="전공 설명"
           value={texts.detail}
-          onChange={(detail) => change({ detail })}
+          onChange={(detail) => change({ ...texts, detail })}
           disabled={saving}
           className="min-h-35"
           required
@@ -88,36 +70,27 @@ export function MajorForm({
         <TextArea
           label="선배 조언"
           value={texts.seniorAdvice}
-          onChange={(seniorAdvice) => change({ seniorAdvice })}
+          onChange={(seniorAdvice) => change({ ...texts, seniorAdvice })}
           disabled={saving}
           maxLength={21845}
           className="min-h-35"
         />
         <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={discard}
-            disabled={!dirty || saving}
-            className={buttonStyles("secondary", "m")}
-          >
-            취소
-          </button>
-          <button
-            type="submit"
-            disabled={!dirty || !texts.detail.trim() || saving}
-            className={buttonStyles("primary", "m")}
-          >
-            {saving ? "저장 중" : "저장"}
-          </button>
+          <SaveButtons
+            dirty={dirty}
+            saving={saving}
+            complete={texts.detail.trim() !== ""}
+            onDiscard={discard}
+          />
         </div>
       </form>
       {conflicted && (
         <ConflictDialog
           onReload={() => {
             discard();
-            setConflicted(false);
+            closeConflict();
           }}
-          onClose={() => setConflicted(false)}
+          onClose={closeConflict}
         />
       )}
       <Toast toast={toast} onClose={hideToast} />

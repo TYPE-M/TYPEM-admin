@@ -1,9 +1,8 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { ApiError } from "@/lib/api/client";
-import { failureReason } from "@/lib/api/failure-reason";
 import { getRoadmap, updateRoadmap } from "@/lib/api/roadmaps";
+import { toSaveResult, type SaveResult } from "@/lib/api/save-result";
 import type { RoadmapStage } from "@/lib/api/types";
 import { readAccessToken } from "@/lib/auth/session";
 import { isAlreadySaved, isSameRoadmap } from "./same-roadmap";
@@ -16,7 +15,7 @@ export async function saveRoadmapAction(
   majorId: string,
   base: RoadmapStage[],
   stages: RoadmapStage[],
-): Promise<"saved" | "conflict" | { failure: string }> {
+): Promise<SaveResult> {
   try {
     const current = await getRoadmap(majorId);
     if (isSameRoadmap(current.stages, base)) {
@@ -33,11 +32,7 @@ export async function saveRoadmapAction(
     // 지난번에 저장은 됐는데 응답만 받지 못했으면 다시 보내지 않고 저장한 것으로 본다.
   } catch (error) {
     console.error("로드맵을 저장하지 못했습니다.", error);
-    if (error instanceof ApiError && error.code === "EDIT_CONFLICT") {
-      refresh();
-      return "conflict";
-    }
-    return { failure: failureReason(error) };
+    return toSaveResult(error);
   }
   // 새 항목의 id를 받아야 다음에 저장할 때 체크 기록이 남는다.
   refresh();

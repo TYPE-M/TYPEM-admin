@@ -1,6 +1,6 @@
 # TYPE:M admin
 
-TYPE:M의 관리자 웹입니다.
+TYPE:M의 관리자 웹입니다. <https://typem-admin.https.gsmsv.site>에서 쓸 수 있습니다.
 
 ## 기술 스택
 
@@ -33,10 +33,32 @@ client와 함께 켤 수 있도록 3001 포트를 씁니다. <http://localhost:3
 | `npm run test`      | 테스트         |
 | `npm run format`    | 코드 포맷 정리 |
 
+### 환경 변수
+
+| 이름           | 하는 일                                        |
+| -------------- | ---------------------------------------------- |
+| `API_BASE_URL` | TYPEM-server 주소. 끝에 `/`를 붙이지 않습니다. |
+
 ## 로그인
 
 - DataGSM에 돌아올 주소 `http://localhost:3001/auth/callback`을 등록하고, TYPEM-server의 `DATAGSM_ADMIN_REDIRECT_URI`에도 같은 주소를 넣어야 합니다. 배포한 주소는 `https://배포한-주소/auth/callback`입니다.
 - 서버 DB의 `users.role`이 `ADMIN`인 계정만 화면을 볼 수 있습니다.
+
+## 배포
+
+`develop`에 머지하면 GitHub Actions(`.github/workflows/deploy.yml`)가 학교 서버에 자동으로 배포합니다.
+
+1. PR과 같은 검사를 다시 돌립니다.
+2. Docker 이미지를 만들어 GHCR에 올립니다.
+3. 학교 서버에서 새 이미지를 켭니다. 정상으로 켜지지 않으면 직전 이미지로 되돌립니다.
+
+- `.md` 파일만 바뀌면 배포하지 않습니다.
+- 다시 배포하려면 Actions 탭의 Deploy에서 Run workflow를 누르고 `develop`을 고릅니다.
+- 학교 서버의 설정은 `docker-compose.prod.yml`에 있습니다.
+
+### API 문서
+
+TYPEM-server는 밖에서 접속할 주소가 없어서 [Swagger](https://typem-admin.https.gsmsv.site/swagger-ui/index.html)를 관리자 웹 주소로 보여 줍니다. 문서만 볼 수 있고 요청은 보낼 수 없습니다.
 
 ## 폴더 구조
 
