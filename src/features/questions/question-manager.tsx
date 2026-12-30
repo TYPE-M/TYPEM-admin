@@ -11,10 +11,9 @@ import { Toggle } from "@/components/ui/toggle";
 import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { updateQuestionAction } from "./actions";
-import { commonLabel } from "./common-label";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
-import { MAJOR_TAG_NAMES } from "./major-tag-names";
 import { QuestionDialog } from "./question-dialog";
+import { getTargetName } from "./question-target";
 
 const FILTERS: {
   title: string;
@@ -102,15 +101,7 @@ export function QuestionManager({
                 <QuestionRow
                   key={question.questionId}
                   question={question}
-                  target={
-                    question.majorId === null
-                      ? commonLabel(question.track)
-                      : (MAJOR_TAG_NAMES[question.majorId] ??
-                        majors.find(
-                          (major) => major.majorId === question.majorId,
-                        )?.name ??
-                        question.majorId)
-                  }
+                  target={getTargetName(question, majors)}
                   onEdit={() => setEditing(question)}
                   onDelete={() => setDeleting(question)}
                   onGone={showGone}
