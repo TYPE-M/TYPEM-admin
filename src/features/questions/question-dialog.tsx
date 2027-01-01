@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DialogButtons } from "@/components/ui/dialog-buttons";
 import { TextArea } from "@/components/ui/text-area";
 import { Toggle } from "@/components/ui/toggle";
 import { MajorSelect, type MajorOption } from "@/features/majors/major-select";
@@ -122,15 +123,7 @@ export function QuestionDialog({
             {failure}
           </p>
         )}
-        <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={saving}
-            className={buttonStyles("secondary", "m")}
-          >
-            취소
-          </button>
+        <DialogButtons disabled={saving} onCancel={onClose}>
           <button
             type="submit"
             disabled={!complete || !changed || saving}
@@ -138,7 +131,7 @@ export function QuestionDialog({
           >
             {saving ? "저장 중" : "저장"}
           </button>
-        </div>
+        </DialogButtons>
       </form>
     </Dialog>
   );
