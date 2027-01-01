@@ -27,8 +27,8 @@ export function StageItem({
   onRemove: () => void;
 }) {
   return (
-    <li className="flex items-center gap-4 border-b border-default py-[0.96875rem]">
-      <div className="min-w-0 flex-1 wrap-anywhere">
+    <li className="flex flex-wrap items-center justify-end gap-4 border-b border-default py-[0.96875rem]">
+      <div className="w-full min-w-0 wrap-anywhere sm:w-auto sm:flex-1">
         <p className="text-body-m">{text}</p>
         {resource && (
           <a
