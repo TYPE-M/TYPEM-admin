@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { filterQuestions, withQuestionCount } from "./question-filter";
+import {
+  filterQuestions,
+  searchQuestions,
+  withQuestionCount,
+} from "./question-filter";
 import { QUESTION_KINDS } from "./question-kinds";
 
 const questions = [
@@ -39,5 +43,28 @@ describe("withQuestionCount", () => {
     expect(
       withQuestionCount(majors, questions).map(({ name }) => name),
     ).toEqual(["AI (2)", "IoT (0)"]);
+  });
+});
+
+describe("searchQuestions", () => {
+  const questions = [
+    { text: "나는 사진을 정리하는 것이 좋다." },
+    { text: "나는 AI가 답하는 방법이 궁금하다." },
+  ];
+  const find = (query: string) => searchQuestions(questions, query);
+
+  it("찾는 말이 들어 있는 문항만 준다", () => {
+    expect(find("사진")).toEqual([questions[0]]);
+    expect(find("없는 말")).toEqual([]);
+  });
+
+  it("띄어쓰기와 대소문자가 달라도 찾는다", () => {
+    expect(find("사진을정리")).toEqual([questions[0]]);
+    expect(find(" ai가 ")).toEqual([questions[1]]);
+  });
+
+  it("아무것도 쓰지 않았으면 모두 준다", () => {
+    expect(find("")).toEqual(questions);
+    expect(find("  ")).toEqual(questions);
   });
 });
