@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { LimitNotice } from "./limit-notice";
 
 export function TextArea({
   label,
@@ -26,7 +27,7 @@ export function TextArea({
       </label>
       <textarea
         id={id}
-        aria-describedby={hint && `${id}-hint`}
+        aria-describedby={`${id}-hint ${id}-limit`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={`field-sizing-content w-full resize-none rounded-md border border-default bg-subtle p-4 text-input shadow-inset ${className}`}
@@ -37,6 +38,11 @@ export function TextArea({
           {hint}
         </p>
       )}
+      <LimitNotice
+        id={`${id}-limit`}
+        value={value}
+        maxLength={props.maxLength}
+      />
     </div>
   );
 }
