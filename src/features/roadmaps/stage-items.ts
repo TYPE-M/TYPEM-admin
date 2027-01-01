@@ -26,3 +26,14 @@ export function removeItem(
 ): RoadmapItem[] {
   return items.filter((_, index) => index !== position);
 }
+
+/** 항목 하나를 다른 자리로 옮긴다. 그 사이의 항목은 한 칸씩 밀린다. */
+export function moveItem(
+  items: RoadmapItem[],
+  from: number,
+  to: number,
+): RoadmapItem[] {
+  const moved = items[from];
+  if (!moved || to < 0 || to >= items.length) return items;
+  return removeItem(items, from).toSpliced(to, 0, moved);
+}
