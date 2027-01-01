@@ -33,6 +33,8 @@ export function useLeaveWarning(dirty: boolean, onDiscard: () => void) {
         event.target.closest("a, [data-leaves]");
       if (!leaving) return;
       if (leaving.matches("a") && opensNewTab) return;
+      // 새 탭에서 열리는 링크는 이 화면을 떠나지 않는다.
+      if (leaving.matches("a[target=_blank]")) return;
       if (confirmLeave()) {
         discard();
       } else {
