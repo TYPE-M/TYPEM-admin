@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CARD } from "@/components/ui/card";
+import { Skeleton, SkeletonBox } from "@/components/ui/skeleton";
 import { loadMajors } from "@/features/majors/load-majors";
 import { MajorForm } from "@/features/majors/major-form";
 import { readTexts } from "@/features/majors/major-texts";
@@ -17,7 +18,13 @@ export default function MajorPage({ params }: Props) {
       >
         전공 목록으로
       </Link>
-      <Suspense>
+      <Suspense
+        fallback={
+          <Skeleton label="전공을 불러오는 중" className="h-150">
+            <SkeletonBox className="h-full" />
+          </Skeleton>
+        }
+      >
         <MajorEditor params={params} />
       </Suspense>
     </div>
