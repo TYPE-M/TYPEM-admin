@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DialogButtons } from "@/components/ui/dialog-buttons";
 import { TextField } from "@/components/ui/text-field";
 import type { RoadmapItem } from "@/lib/api/types";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
@@ -76,14 +77,7 @@ export function ItemDialog({
           required={hasResource}
           maxLength={MAX_URL_LENGTH}
         />
-        <div className="flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className={buttonStyles("secondary", "m")}
-          >
-            취소
-          </button>
+        <DialogButtons onCancel={onClose}>
           <button
             type="submit"
             disabled={!complete}
@@ -91,7 +85,7 @@ export function ItemDialog({
           >
             {item ? "수정" : "추가"}
           </button>
-        </div>
+        </DialogButtons>
       </form>
     </Dialog>
   );

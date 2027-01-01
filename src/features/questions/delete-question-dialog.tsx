@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DialogButtons } from "@/components/ui/dialog-buttons";
 import type { AdminQuestion } from "@/lib/api/types";
 import { catchOffline } from "@/lib/request-failure";
 import { deleteQuestionAction } from "./actions";
@@ -50,15 +51,7 @@ export function DeleteQuestionDialog({
           {failure}
         </p>
       )}
-      <div className="flex justify-end gap-3">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={deleting}
-          className={buttonStyles("secondary", "m")}
-        >
-          취소
-        </button>
+      <DialogButtons disabled={deleting} onCancel={onClose}>
         <button
           type="button"
           onClick={remove}
@@ -67,7 +60,7 @@ export function DeleteQuestionDialog({
         >
           {deleting ? "삭제 중" : "삭제"}
         </button>
-      </div>
+      </DialogButtons>
     </Dialog>
   );
 }
