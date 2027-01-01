@@ -1,5 +1,6 @@
 import { buttonStyles } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { DialogButtons } from "@/components/ui/dialog-buttons";
 import type { RoadmapItem } from "@/lib/api/types";
 
 export function RemoveDialog({
@@ -21,14 +22,7 @@ export function RemoveDialog({
           <li key={item.itemId}>{item.text}</li>
         ))}
       </ul>
-      <div className="flex justify-end gap-3">
-        <button
-          type="button"
-          onClick={onClose}
-          className={buttonStyles("secondary", "m")}
-        >
-          취소
-        </button>
+      <DialogButtons onCancel={onClose}>
         <button
           type="button"
           onClick={onConfirm}
@@ -36,7 +30,7 @@ export function RemoveDialog({
         >
           지우고 저장
         </button>
-      </div>
+      </DialogButtons>
     </Dialog>
   );
 }
