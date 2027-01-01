@@ -18,7 +18,7 @@ import { RemoveDialog } from "./remove-dialog";
 import { findRemovedItems } from "./removed-items";
 import { isSameRoadmap } from "./same-roadmap";
 import { StageForm } from "./stage-form";
-import { putItem, removeItem, replaceItems } from "./stage-items";
+import { moveItem, putItem, removeItem, replaceItems } from "./stage-items";
 import { StageList } from "./stage-list";
 
 export function RoadmapEditor({
@@ -129,6 +129,9 @@ export function RoadmapEditor({
               stage={stage}
               saving={saving}
               onAdd={() => setEditing("new")}
+              onMove={(from, to) =>
+                changeItems((items) => moveItem(items, from, to))
+              }
               onEdit={setEditing}
               onRemove={(index) =>
                 changeItems((items) => removeItem(items, index))

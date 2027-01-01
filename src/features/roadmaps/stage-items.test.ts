@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { putItem, removeItem, replaceItems } from "./stage-items";
+import { moveItem, putItem, removeItem, replaceItems } from "./stage-items";
 
 const item = (text: string) => ({ itemId: text, text, resource: null });
 
@@ -31,4 +31,16 @@ it("고른 자리의 항목만 지운다", () => {
     item("a"),
     item("b"),
   ]);
+});
+
+it("항목을 위나 아래로 옮기고 나머지는 순서를 지킨다", () => {
+  const items = [item("a"), item("b"), item("c")];
+  expect(moveItem(items, 2, 1)).toEqual([item("a"), item("c"), item("b")]);
+  expect(moveItem(items, 0, 1)).toEqual([item("b"), item("a"), item("c")]);
+});
+
+it("목록 밖으로는 옮기지 않는다", () => {
+  const items = [item("a"), item("b")];
+  expect(moveItem(items, 0, -1)).toBe(items);
+  expect(moveItem(items, 1, 2)).toBe(items);
 });
