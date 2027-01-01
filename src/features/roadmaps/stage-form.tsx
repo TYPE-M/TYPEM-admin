@@ -3,9 +3,7 @@ import { buttonStyles } from "@/components/ui/button";
 import { CARD } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import type { RoadmapStage } from "@/lib/api/types";
-
-const ICON_BUTTON =
-  "-m-2 shrink-0 rounded-sm p-2 hover:bg-subtle disabled:opacity-30 disabled:hover:bg-transparent";
+import { StageItem } from "./stage-item";
 
 export function StageForm({
   number,
@@ -37,32 +35,14 @@ export function StageForm({
       </h2>
       <ul>
         {items.map((item, index) => (
-          <li
+          <StageItem
             key={item.itemId ?? `new-${index}`}
-            className="flex items-center gap-4 border-b border-default py-[0.96875rem]"
-          >
-            <span className="min-w-0 flex-1 text-body-m wrap-anywhere">
-              {item.text}
-            </span>
-            <button
-              type="button"
-              aria-label={`수정: ${item.text}`}
-              onClick={() => onEdit(index)}
-              disabled={saving}
-              className={ICON_BUTTON}
-            >
-              <Icon name="edit" />
-            </button>
-            <button
-              type="button"
-              aria-label={`삭제: ${item.text}`}
-              onClick={() => onRemove(index)}
-              disabled={saving || isLast}
-              className={ICON_BUTTON}
-            >
-              <Icon name="trash" />
-            </button>
-          </li>
+            item={item}
+            saving={saving}
+            removable={!isLast}
+            onEdit={() => onEdit(index)}
+            onRemove={() => onRemove(index)}
+          />
         ))}
       </ul>
       {isLast && (
