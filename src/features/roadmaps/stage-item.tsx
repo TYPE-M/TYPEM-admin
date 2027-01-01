@@ -9,18 +9,44 @@ export function StageItem({
   item: { text },
   saving,
   removable,
+  position,
+  count,
+  onMove,
   onEdit,
   onRemove,
 }: {
   item: RoadmapItem;
   saving: boolean;
   removable: boolean;
+  /** 0부터 세는 지금 자리 */
+  position: number;
+  /** 이 단계의 항목 수 */
+  count: number;
+  onMove: (to: number) => void;
   onEdit: () => void;
   onRemove: () => void;
 }) {
   return (
     <li className="flex items-center gap-4 border-b border-default py-[0.96875rem]">
       <span className="min-w-0 flex-1 text-body-m wrap-anywhere">{text}</span>
+      <button
+        type="button"
+        aria-label={`위로: ${text}`}
+        onClick={() => onMove(position - 1)}
+        disabled={saving || position === 0}
+        className={ICON_BUTTON}
+      >
+        <Icon name="arrow-up" />
+      </button>
+      <button
+        type="button"
+        aria-label={`아래로: ${text}`}
+        onClick={() => onMove(position + 1)}
+        disabled={saving || position === count - 1}
+        className={ICON_BUTTON}
+      >
+        <Icon name="arrow-down" />
+      </button>
       <button
         type="button"
         aria-label={`수정: ${text}`}

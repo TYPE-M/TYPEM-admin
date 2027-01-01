@@ -10,6 +10,7 @@ export function StageForm({
   stage: { title, items },
   saving,
   onAdd,
+  onMove,
   onEdit,
   onRemove,
   children,
@@ -18,6 +19,7 @@ export function StageForm({
   stage: RoadmapStage;
   saving: boolean;
   onAdd: () => void;
+  onMove: (from: number, to: number) => void;
   onEdit: (index: number) => void;
   onRemove: (index: number) => void;
   /** 로드맵 전체를 저장하는 버튼 */
@@ -40,6 +42,9 @@ export function StageForm({
             item={item}
             saving={saving}
             removable={!isLast}
+            position={index}
+            count={items.length}
+            onMove={(to) => onMove(index, to)}
             onEdit={() => onEdit(index)}
             onRemove={() => onRemove(index)}
           />
