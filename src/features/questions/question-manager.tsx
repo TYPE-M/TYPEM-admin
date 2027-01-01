@@ -90,7 +90,11 @@ export function QuestionManager({
       </div>
       <div className={`${CARD} p-5 sm:p-8`}>
         {shown.length === 0 ? (
-          <p className="text-body-m text-body">문항이 없어요.</p>
+          <p className="text-body-m text-body">
+            {query.trim()
+              ? "찾는 말이 들어 있는 문항이 없어요."
+              : "문항이 없어요."}
+          </p>
         ) : (
           <QuestionTable
             questions={shown}
