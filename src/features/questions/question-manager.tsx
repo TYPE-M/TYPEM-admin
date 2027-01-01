@@ -5,13 +5,18 @@ import { buttonStyles } from "@/components/ui/button";
 import { CARD } from "@/components/ui/card";
 import { Icon } from "@/components/ui/icon";
 import { PageHeader } from "@/components/ui/page-header";
+import { SearchField } from "@/components/ui/search-field";
 import { Toast, useToast } from "@/components/ui/toast";
 import type { MajorOption } from "@/features/majors/major-select";
 import type { AdminQuestion } from "@/lib/api/types";
 import { DeleteQuestionDialog } from "./delete-question-dialog";
 import { QuestionDialog } from "./question-dialog";
 import { QuestionCount } from "./question-count";
-import { filterQuestions, withQuestionCount } from "./question-filter";
+import {
+  filterQuestions,
+  searchQuestions,
+  withQuestionCount,
+} from "./question-filter";
 import { QuestionKindTabs } from "./question-kind-tabs";
 import { QUESTION_KINDS, type QuestionKind } from "./question-kinds";
 import { QuestionMajorFilter } from "./question-major-filter";
@@ -31,10 +36,15 @@ export function QuestionManager({
 }) {
   const [kind, setKind] = useState(QUESTION_KINDS[0]);
   const [majorId, setMajorId] = useState("");
+  const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<AdminQuestion | "new" | null>(null);
   const [deleting, setDeleting] = useState<AdminQuestion | null>(null);
   const { toast, showToast, hideToast } = useToast();
-  const shown = filterQuestions(questions, kind, majorId);
+  const shown = searchQuestions(
+    filterQuestions(questions, kind, majorId),
+    query,
+  );
+
   function selectKind(next: QuestionKind) {
     setKind(next);
     // 새 탭에 없는 전공이 골라져 있으면 목록이 비어 보인다.
@@ -61,17 +71,30 @@ export function QuestionManager({
       />
       <QuestionKindTabs selected={kind} onSelect={selectKind} />
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <QuestionMajorFilter
-          kind={kind}
-          majors={withQuestionCount(majors, questions)}
-          majorId={majorId}
-          onChange={setMajorId}
-        />
+        <div className="flex w-full flex-wrap gap-4 sm:w-auto">
+          <QuestionMajorFilter
+            kind={kind}
+            majors={withQuestionCount(majors, questions)}
+            majorId={majorId}
+            onChange={setMajorId}
+          />
+          <div className="w-full sm:w-70">
+            <SearchField
+              label="문항 내용으로 찾기"
+              value={query}
+              onChange={setQuery}
+            />
+          </div>
+        </div>
         <QuestionCount questions={shown} />
       </div>
       <div className={`${CARD} p-5 sm:p-8`}>
         {shown.length === 0 ? (
-          <p className="text-body-m text-body">문항이 없어요.</p>
+          <p className="text-body-m text-body">
+            {query.trim()
+              ? "찾는 말이 들어 있는 문항이 없어요."
+              : "문항이 없어요."}
+          </p>
         ) : (
           <QuestionTable
             questions={shown}
@@ -88,11 +111,15 @@ export function QuestionManager({
           question={editing === "new" ? undefined : editing}
           majors={majors}
           defaultMajorId={majorId}
-          onSaved={() =>
-            showToast(
-              editing === "new" ? QUESTION_TOASTS.added : QUESTION_TOASTS.saved,
-            )
-          }
+          onSaved={() => {
+            if (editing !== "new") {
+              showToast(QUESTION_TOASTS.saved);
+              return;
+            }
+            showToast(QUESTION_TOASTS.added);
+            // 찾던 말이 없는 새 문항도 목록에 보이게 한다.
+            setQuery("");
+          }}
           onGone={showGone}
           onClose={() => setEditing(null)}
         />

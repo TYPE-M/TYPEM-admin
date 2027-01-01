@@ -28,3 +28,16 @@ export function withQuestionCount(
     return { ...major, name: `${major.name} (${count})` };
   });
 }
+
+/** 문장에 찾는 말이 들어 있는 문항만 준다. 띄어쓰기와 영어 대소문자는 가리지 않는다. */
+export function searchQuestions<T extends Pick<AdminQuestion, "text">>(
+  questions: T[],
+  query: string,
+): T[] {
+  const wanted = simplify(query);
+  return questions.filter(({ text }) => simplify(text).includes(wanted));
+}
+
+function simplify(text: string): string {
+  return text.replace(/\s+/g, "").toLowerCase();
+}
