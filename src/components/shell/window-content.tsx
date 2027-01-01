@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { CONTENT_ID } from "./skip-button";
 
 // TypeScript에 아직 없는 브라우저 API다.
 declare global {
@@ -19,7 +20,9 @@ export function WindowContent({ children }: { children: ReactNode }) {
   return (
     <main
       ref={setArea}
-      className="min-h-0 min-w-0 flex-1 scroll-area rounded-lg border border-default bg-well p-5 shadow-well sm:p-8 xl:p-14"
+      id={CONTENT_ID}
+      tabIndex={-1}
+      className="min-h-0 min-w-0 flex-1 scroll-area rounded-lg border border-default bg-well p-5 shadow-well outline-none sm:p-8 xl:p-14"
     >
       {children}
       {area && <ScrollKeeper area={area} />}

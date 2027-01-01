@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Sidebar } from "@/components/shell/sidebar";
+import { SkipButton } from "@/components/shell/skip-button";
 import { Window } from "@/components/shell/window";
 import { WindowContent } from "@/components/shell/window-content";
 import { buttonStyles } from "@/components/ui/button";
@@ -39,6 +40,7 @@ async function AdminOnly({ children }: { children: ReactNode }) {
   }
   return (
     <>
+      <SkipButton />
       <Sidebar />
       <WindowContent>{children}</WindowContent>
     </>
