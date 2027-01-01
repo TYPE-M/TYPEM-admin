@@ -1,11 +1,14 @@
 import { useId, type ComponentProps } from "react";
+import { LimitNotice } from "./limit-notice";
 
 export function TextField({
   label,
+  value,
   onChange,
   ...props
-}: Omit<ComponentProps<"input">, "id" | "className" | "onChange"> & {
+}: Omit<ComponentProps<"input">, "id" | "className" | "value" | "onChange"> & {
   label: string;
+  value: string;
   onChange: (value: string) => void;
 }) {
   const id = useId();
@@ -16,9 +19,16 @@ export function TextField({
       </label>
       <input
         id={id}
+        aria-describedby={`${id}-limit`}
+        value={value}
         onChange={(event) => onChange(event.target.value)}
         className="h-14 w-full rounded-md border border-default bg-subtle px-4 text-input shadow-inset"
         {...props}
+      />
+      <LimitNotice
+        id={`${id}-limit`}
+        value={value}
+        maxLength={props.maxLength}
       />
     </div>
   );
