@@ -111,11 +111,15 @@ export function QuestionManager({
           question={editing === "new" ? undefined : editing}
           majors={majors}
           defaultMajorId={majorId}
-          onSaved={() =>
-            showToast(
-              editing === "new" ? QUESTION_TOASTS.added : QUESTION_TOASTS.saved,
-            )
-          }
+          onSaved={() => {
+            if (editing !== "new") {
+              showToast(QUESTION_TOASTS.saved);
+              return;
+            }
+            showToast(QUESTION_TOASTS.added);
+            // 찾던 말이 없는 새 문항도 목록에 보이게 한다.
+            setQuery("");
+          }}
           onGone={showGone}
           onClose={() => setEditing(null)}
         />
