@@ -6,7 +6,7 @@ const ICON_BUTTON =
 
 /** 로드맵 단계의 항목 한 줄 */
 export function StageItem({
-  item: { text },
+  item: { text, resource },
   saving,
   removable,
   position,
@@ -28,7 +28,21 @@ export function StageItem({
 }) {
   return (
     <li className="flex items-center gap-4 border-b border-default py-[0.96875rem]">
-      <span className="min-w-0 flex-1 text-body-m wrap-anywhere">{text}</span>
+      <div className="min-w-0 flex-1 wrap-anywhere">
+        <p className="text-body-m">{text}</p>
+        {resource && (
+          <a
+            href={resource.url}
+            target="_blank"
+            rel="noreferrer"
+            title={resource.url}
+            aria-label={`추천 자료: ${resource.title} (새 창)`}
+            className="text-caption-m text-brand hover:underline"
+          >
+            추천 자료 · {resource.title}
+          </a>
+        )}
+      </div>
       <button
         type="button"
         aria-label={`위로: ${text}`}
