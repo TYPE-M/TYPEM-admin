@@ -1,5 +1,6 @@
 import { buttonStyles } from "./button";
 import { Dialog } from "./dialog";
+import { DialogButtons } from "./dialog-buttons";
 
 /** 고치는 사이 다른 곳에서 먼저 저장했을 때 보여준다. */
 export function ConflictDialog({
@@ -20,14 +21,7 @@ export function ConflictDialog({
         새 내용을 불러오면 지금 고친 내용은 사라져요. 필요하면 닫고 먼저 복사해
         두세요.
       </p>
-      <div className="flex justify-end gap-3">
-        <button
-          type="button"
-          onClick={onClose}
-          className={buttonStyles("secondary", "m")}
-        >
-          닫기
-        </button>
+      <DialogButtons cancelLabel="닫기" onCancel={onClose}>
         <button
           type="button"
           onClick={onReload}
@@ -35,7 +29,7 @@ export function ConflictDialog({
         >
           새 내용 불러오기
         </button>
-      </div>
+      </DialogButtons>
     </Dialog>
   );
 }
