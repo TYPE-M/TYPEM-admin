@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
 import { LoadFailed } from "@/components/ui/load-failed";
 import { PageHeader } from "@/components/ui/page-header";
+import { Skeleton, SkeletonBox } from "@/components/ui/skeleton";
 import { loadMajors } from "@/features/majors/load-majors";
 import { MajorList } from "@/features/majors/major-list";
 
@@ -14,10 +15,22 @@ export default function MajorsLayout({ children }: LayoutProps<"/majors">) {
         title="전공 정보"
         description="전공 설명과 선배 조언을 고쳐요."
       />
-      <Suspense>
+      <Suspense fallback={<MajorsSkeleton />}>
         <Columns>{children}</Columns>
       </Suspense>
     </div>
+  );
+}
+
+function MajorsSkeleton() {
+  return (
+    <Skeleton
+      label="전공 정보를 불러오는 중"
+      className="grid items-start gap-6 lg:grid-cols-[682fr_698fr]"
+    >
+      <SkeletonBox className="h-150" />
+      <SkeletonBox className="hidden h-150 lg:block" />
+    </Skeleton>
   );
 }
 

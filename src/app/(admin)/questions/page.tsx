@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { LoadFailed } from "@/components/ui/load-failed";
 import { PageHeader } from "@/components/ui/page-header";
+import { Skeleton, SkeletonBox } from "@/components/ui/skeleton";
 import { loadMajors } from "@/features/majors/load-majors";
 import { loadQuestions } from "@/features/questions/load-questions";
 import { QuestionManager } from "@/features/questions/question-manager";
@@ -15,9 +16,21 @@ const HEADER = {
 
 export default function QuestionsPage() {
   return (
-    <Suspense fallback={<PageHeader {...HEADER} />}>
+    <Suspense fallback={<QuestionsSkeleton />}>
       <Questions />
     </Suspense>
+  );
+}
+
+function QuestionsSkeleton() {
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader {...HEADER} />
+      <Skeleton label="문항을 불러오는 중" className="flex flex-col gap-8">
+        <SkeletonBox className="h-14" />
+        <SkeletonBox className="h-150" />
+      </Skeleton>
+    </div>
   );
 }
 
